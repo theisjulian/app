@@ -353,10 +353,12 @@
     ['beine', 'Beine', ['quadrizeps', 'hamstrings', 'gesaess', 'waden', 'adduktoren', 'rotatoren_huefte']], ['rumpf', 'Rumpf', ['rumpf']], ['mob', 'Mobilität', null]];
   const inGrp = (e, g) => { const d = GRP.find((x) => x[0] === g); if (!d) return true; if (!d[2]) return e.dosage_profile === 'M'; return e.dosage_profile !== 'M' && (e.muscles_primary || []).some((m) => d[2].includes(m)); };
   const gear = (e) => { const l = (e.equipment || []).filter((i) => i !== 'koerpergewicht').slice(0, 2).map((i) => F.itemLabel(i).replace(/\s*\(.*\)/, '')); return l.length ? l.join(', ') : 'Körpergewicht'; };
-  F.sxRow = (e, attrs, note) => {
+  F.sxRow = (e, attrs, note, why) => {
     const mus = (e.muscles_primary || []).slice(0, 2).map((m) => E.LABEL[m] || m).join(', ');
     const tag = e.dosage_profile === 'M' ? '<em class="sx-tag">Mobilität</em>' : e.tier !== 'geprueft' ? '<em class="sx-tag">Entwurf</em>' : '';
-    return `<button class="sx-it" ${attrs}><span class="sx-t"><b>${esc(e.name)}${tag}</b><small>${[mus, gear(e), note].filter(Boolean).map(esc).join(' · ')}</small></span><span class="sx-plus" aria-hidden="true">${F.icon.plus}</span></button>`;
+    const q = (F.ui.sx && F.ui.sx.q || '').trim(), toks = q.split(/\s+/).filter((t) => t.length >= 2).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const nm = toks.length ? esc(e.name).replace(new RegExp('(' + toks.join('|') + ')', 'gi'), '<mark>$1</mark>') : esc(e.name);
+    return `<button class="sx-it" ${attrs}><span class="sx-t"><b>${nm}${tag}</b><small>${[mus, gear(e), note].filter(Boolean).map(esc).join(' · ')}</small>${why ? `<small class="sx-why">${esc(why)}</small>` : ''}</span><span class="sx-plus" aria-hidden="true">${F.icon.plus}</span></button>`;
   };
   // Treffer: Suche (mit Tippfehlern) und Muskelgruppe kombiniert; ohne Suche „Häufig bei dir“ und nach Muskel gruppiert
   F.sxList = (cand, q, g, row, empty) => {
@@ -399,7 +401,50 @@
     const s = F.openSession(), have = new Set(s.session_exercises.map((e) => e.exercise_id)), items = F.items().items;
     return F.S.exercises.filter((e) => e.active && !have.has(e.id) && !((F.S.userEx[e.id] || {}).hidden) && E.available(e, items).ok);
   };
-  F.acts.addExAsk = () => F.picker({ title: 'Übung hinzufügen', list: (q, g) => F.sxList(addCand(), q, g, (e, n) => F.sxRow(e, `data-act="addEx" data-ex="${e.id}"`, n), 'Mit dieser Ausstattung gibt es hier nichts zum Hinzufügen.') });
+  /* Vorschläge beim Hinzufügen (vor allem am Ende des Trainings): passend zum heutigen Tag, zum Wochenvolumen, zu Schwerpunkten,
+     Zielen und Gewohnheiten. Kurze Zusatzübungen bevorzugt, schwere Grundübungen am Ende abgewertet (Ermüdung). */
+  F.addTips = (n = 6) => {
+    const s = F.openSession(); if (!s) return [];
+    const P = E.params(F.S.params), today = F.today(), goals = (F.S.profile && F.S.profile.goals) || [], pain = F.painSet ? F.painSet() : new Set();
+    const st = E.muscleStats(F.S.sessions.filter((x) => x.id !== s.id), F.S.exById, today, F.activeSplit());
+    const todaySets = {}; s.session_exercises.forEach((se) => { const ex = F.S.exById[se.exercise_id]; const d = se.sets.filter((x) => x.done).length || se.sets.length; if (ex) ex.muscles_primary.forEach((m) => { todaySets[m] = (todaySets[m] || 0) + d; }); });
+    const day = (F.activeSplit() && (F.activeSplit().days || []).find((d) => d.name === s.split_day)) || null, focus = new Set((day && day.focus) || []);
+    const pats = new Set(s.session_exercises.map((se) => (F.S.exById[se.exercise_id] || {}).pattern));
+    const others = new Set(((F.activeSplit() && F.activeSplit().days) || []).filter((d) => d !== day).flatMap((d) => d.focus || []));
+    const freq = F.exFreq(90), W = { schwerpunkt: 1.5, normal: 1, erhalt: 0.5 };
+    const back = goals.includes('Rücken und Schulter'), ride = goals.includes('Radfahren unterstützen'), hyp = goals.includes('Muskelaufbau');
+    const out = addCand().filter((e) => e.dosage_profile !== 'M' && !pain.has(e.id)).map((e) => {
+      let sc = 0; const why = [], m0 = e.muscles_primary[0];
+      for (const m of e.muscles_primary.slice(0, 2)) {
+        const have = (st.sets7[m] || 0) + (todaySets[m] || 0), pr = E.prioOf(F.S.priorities, m, today), def = Math.max(0, P.corridor_min - have);
+        const big = E.BIG.includes(m) || pr === 'schwerpunkt'; sc += (big ? Math.min(6, def) : Math.min(2, def) * 0.5) * (W[pr] || 1) * (hyp ? 0.75 : 0.6);
+        if (m === m0 && def >= 2 && big) why.push(`${E.LABEL[m]}: diese Woche ${have} von ${P.corridor_min} Sätzen`);
+        if (m === m0 && pr === 'schwerpunkt') { sc += 1.5; why.push('dein Schwerpunkt'); }
+      }
+      const tdy = todaySets[m0] || 0;
+      if (tdy >= 6) sc -= 4; else if (focus.has(m0) && tdy < 4) { sc += 2.5; why.unshift('passt zu ' + s.split_day); }
+      // Muskeln, die ein anderer Tag des Splits gleich ohnehin trainiert, lieber dort (außer Schwerpunkt)
+      else if (!focus.has(m0) && others.has(m0) && E.prioOf(F.S.priorities, m0, today) !== 'schwerpunkt') sc -= 1.5;
+      if (!focus.has(m0) && st.last[m0] !== undefined && st.last[m0] < 1 && !tdy) sc -= 2; // gestern belastet: Erholung
+      if (e.dosage_profile === 'G') sc -= 3; else { sc += 1; } // schwere Grundübung am Ende: müde, höheres Risiko
+      if (pats.has(e.pattern)) sc -= 2; // dieselbe Bewegung ist heute schon dran
+      if (back && (['S', 'C', 'I'].includes(e.dosage_profile) || e.muscles_primary.some((m) => ['rotatoren', 'schulter_hinten', 'ruecken_hoch', 'rumpf'].includes(m)))) { sc += 1.5; why.push('Ziel Rücken und Schulter'); }
+      if (ride && e.muscles_primary.some((m) => ['rumpf', 'gesaess', 'hamstrings', 'ruecken_unten'].includes(m))) { sc += 1; why.push('hilft beim Radfahren'); }
+      if (freq[e.id]) { sc += Math.min(2, freq[e.id] * 0.4); if (why.length < 2) why.push(freq[e.id] + '× zuletzt'); }
+      sc += e.tier === 'geprueft' ? 0.3 : -0.4;
+      return { e, sc, why: why.slice(0, 2).join(' · ') };
+    }).filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
+    const seen = new Set(), top = [];
+    for (const x of out) { const m = x.e.muscles_primary[0]; if (seen.has(m)) continue; seen.add(m); top.push(x); if (top.length >= n) break; }
+    return top;
+  };
+  F.acts.addExAsk = () => {
+    const row = (e, n) => F.sxRow(e, `data-act="addEx" data-ex="${e.id}"`, n), tips = F.openSession() ? F.addTips() : [];
+    F.picker({ title: 'Übung hinzufügen', g0: tips.length ? ['tipp', 'Vorschläge'] : ['alle', 'Alle'],
+      list: (q, g) => g === 'tipp' && !F.nz(q).trim()
+        ? `<div class="sx-h">Passt jetzt dazu</div>${tips.map((x) => F.sxRow(x.e, `data-act="addEx" data-ex="${x.e.id}"`, null, x.why)).join('')}<div class="sx-empty" style="padding:16px 6px">Etwas anderes? Oben suchen oder eine Muskelgruppe wählen.</div>`
+        : F.sxList(addCand(), q, g === 'tipp' ? 'alle' : g, row, 'Mit dieser Ausstattung gibt es hier nichts zum Hinzufügen.') });
+  };
   F.acts.addEx = async (t) => {
     const s = F.openSession(), ex = F.S.exById[t.dataset.ex]; if (!s || !ex) return;
     const P = E.params(F.S.params), prio = E.prioOf(F.S.priorities, ex.muscles_primary[0], F.today()), pf = E.profOf(ex.dosage_profile, P, (F.S.profile && F.S.profile.goals) || [], prio);
