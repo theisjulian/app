@@ -634,3 +634,5 @@ html[data-theme=miami] .cd-fg{stroke:#ff3d8b}
 .cd-x{margin-top:16px;color:var(--mute);font-size:15px;padding:8px 14px}
 .ar-prop{margin:0 0 10px;gap:6px;background:color-mix(in srgb,var(--a) 14%,var(--card2));color:var(--text);border:1px solid color-mix(in srgb,var(--a) 40%,transparent)}
 .ar-prop[hidden]{display:none}
+.sx-t mark{background:color-mix(in srgb,var(--a) 32%,transparent);color:inherit;border-radius:4px;padding:0 1px}
+.sx-t small.sx-why{color:var(--a);white-space:normal;font-weight:500}
