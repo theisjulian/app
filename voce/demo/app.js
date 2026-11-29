@@ -30,7 +30,7 @@ const SUBJECT_SEQ = { Englisch: 'e2', Italienisch: 'fs3', Spanisch: 'fs3', Franz
 const AI_DEFAULT_MODEL = { anthropic: 'claude-sonnet-5-5', openai: 'gpt-4.1-mini', gemini: 'gemini-2.5-flash', ollama: '' };
 const fresh = () => ({
   v: 1,
-  settings: { school: '', examiner: '', year: schoolYear(), logo: null, showDesc: true, hideDesc: false, parentSig: true, ai: false, aiProvider: 'anthropic', aiKeys: {}, aiModels: { ...AI_DEFAULT_MODEL }, aiHost: '', map: JSON.parse(JSON.stringify(DEFAULT_MAP)), mapV: 3 },
+  settings: { school: '', examiner: '', year: schoolYear(), logo: null, showDesc: true, hideDesc: false, parentSig: true, bogenDesign: 'isb', ai: false, aiProvider: 'anthropic', aiKeys: {}, aiModels: { ...AI_DEFAULT_MODEL }, aiHost: '', map: JSON.parse(JSON.stringify(DEFAULT_MAP)), mapV: 3 },
   classes: {}, exams: [], current: null, tab: 'plan', seeded: false,
 });
 function schoolYear() { const d = new Date(); const y = d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1; return `${y}/${String(y + 1).slice(2)}`; }
@@ -194,7 +194,7 @@ const dateDe = iso => { if (!iso) return ''; const d = new Date(iso + 'T12:00');
 const unassigned = ex => { const used = new Set(ex.groups.flatMap(g => g.members)); return (isRef(ex) ? klass(ex).students.filter(s => !s.off) : studentsOf(ex)).filter(s => !used.has(s.id)); };
 
 /* ---------------- Oberfläche ---------------- */
-function toast(msg, ms = 2200) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), ms); }
+function toast(msg, ms = 2200) { const el = $('toast'); el.textContent = msg; el.classList.remove('act'); el.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), ms); }
 function ask(text, yes = 'Löschen') {
   return new Promise(r => { $('askText').textContent = text; $('askYes').textContent = yes; const d = $('askDlg'); d.returnValue = ''; d.showModal(); d.addEventListener('close', () => r(d.returnValue === 'yes'), { once: true }); });
 }
@@ -206,6 +206,55 @@ HTMLDialogElement.prototype.showModal = function () {
   this.addEventListener('close', () => { if (!document.querySelector('dialog[open]')) document.body.classList.remove('modal'); }, { once: true });
   return _showModal.call(this);
 };
+
+/* Hinweis mit Knopf (z. B. „Rückgängig“) – bleibt etwas länger stehen */
+function toastAction(msg, label, fn, ms = 10000) {
+  const el = $('toast'); el.textContent = msg + ' '; const b = document.createElement('button'); b.type = 'button'; b.className = 'toastAct'; b.textContent = label;
+  b.onclick = () => { clearTimeout(toast._t); el.classList.remove('show', 'act'); fn(); }; el.append(b); el.classList.add('show', 'act');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show', 'act'), ms);
+}
+
+/* ---------- Seitenleiste: Rechtsklick auf eine Prüfung → Öffnen / Bearbeiten / Löschen ---------- */
+function closeExMenu() { const m = $('exMenu'); if (m && !m.hidden) { m.hidden = true; m.dataset.ex = ''; } }
+function openExMenu(e, btn) {
+  const ex = S.exams.find(x => x.id === btn.dataset.ex); if (!ex) return;
+  let m = $('exMenu');
+  if (!m) { m = document.createElement('div'); m.id = 'exMenu'; m.className = 'ctxMenu'; m.setAttribute('role', 'menu'); m.hidden = true; document.body.append(m);
+    m.addEventListener('click', ev => { const a = ev.target.closest('[data-act]'); if (!a) return; const id = m.dataset.ex; closeExMenu(); exMenuAct(a.dataset.act, id); });
+    document.addEventListener('mousedown', ev => { if (!m.hidden && !m.contains(ev.target)) closeExMenu(); }, true);
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') closeExMenu(); });
+    window.addEventListener('blur', closeExMenu); window.addEventListener('resize', closeExMenu); $('side').addEventListener('scroll', closeExMenu, true); }
+  const ref = isRef(ex);
+  m.innerHTML = `<div class="ctxHead">${esc(ex.cls)} · ${esc(ex.subject)}<small>${esc(ex.title)}</small></div>
+    <button type="button" role="menuitem" data-act="open">Öffnen</button>
+    <button type="button" role="menuitem" data-act="edit">${ref ? 'Referat' : 'Prüfung'} bearbeiten …</button>
+    <hr><button type="button" role="menuitem" data-act="del" class="danger">${ref ? 'Referat' : 'Prüfung'} löschen …</button>`;
+  m.dataset.ex = ex.id; m.hidden = false;
+  /* an der Mausposition (bei Tastatur: am Eintrag), immer ganz im Fenster */
+  const r = btn.getBoundingClientRect(); let x = e.clientX || r.left + 24, y = e.clientY || r.bottom - 4;
+  const w = m.offsetWidth, h = m.offsetHeight; x = Math.max(8, Math.min(x, innerWidth - w - 8)); y = Math.max(8, Math.min(y, innerHeight - h - 8));
+  m.style.left = x + 'px'; m.style.top = y + 'px'; m.querySelector('[data-act="open"]').focus({ preventScroll: true });
+}
+async function exMenuAct(act, id) {
+  const ex = S.exams.find(x => x.id === id); if (!ex) return;
+  if (act === 'open' || act === 'edit') { S.current = id; homeView = false; picked = null; save(); renderAll(); if (act === 'edit') openExamDlg(ex); return; }
+  if (act === 'del') {
+    const ref = isRef(ex); const nRes = Object.values(ex.results || {}).filter(r => r && (Object.keys(r.scores || {}).length || r.absent)).length;
+    const what = `${ref ? 'Referat' : 'Prüfung'} „${ex.title}“ (${ex.cls} · ${ex.subject})`;
+    const detail = [ex.groups.length ? `${ex.groups.length} ${ref ? (ex.groups.length === 1 ? 'Referat' : 'Referaten') : (ex.groups.length === 1 ? 'Gruppe' : 'Gruppen')}` : '', nRes ? `${nRes} ${nRes === 1 ? 'Bewertung' : 'Bewertungen'}` : ''].filter(Boolean).join(' und ');
+    if (!(await ask(`${what}${detail ? ' mit ' + detail : ''} löschen?`))) return;
+    /* Sicherheitsnetz: vorher eine Sicherung anlegen (auch über „Frühere Stände“ wiederherstellbar) und 10 Sekunden „Rückgängig“ */
+    try { await saveNow(); if (NATIVE && NATIVE.backup && !window.__voceDemo) await NATIVE.backup.now(); } catch (e) {}
+    const i = S.exams.indexOf(ex); if (i < 0) return;
+    const wasCur = S.current === id;
+    S.exams.splice(i, 1); if (wasCur) { S.current = S.exams[0]?.id || null; homeView = !S.current || homeView; }
+    save(); renderAll();
+    toastAction(`${ref ? 'Referat' : 'Prüfung'} gelöscht.`, 'Rückgängig', () => {
+      if (S.exams.some(x => x.id === ex.id)) return;
+      S.exams.splice(Math.min(i, S.exams.length), 0, ex); if (wasCur) { S.current = ex.id; homeView = false; } save(); renderAll(); toast(`${ref ? 'Referat' : 'Prüfung'} wiederhergestellt`);
+    });
+  }
+}
 
 /* ---------- Seitenleiste (1.8.0) ---------- */
 const SUBJ_HUE = { Englisch: '#2F5BEA', Italienisch: '#1E9E6A', Französisch: '#7A4FD6', Spanisch: '#E07A00', Russisch: '#C2364B', Chinesisch: '#B8860B' };
@@ -226,7 +275,7 @@ function renderSide() {
   $('exList').innerHTML = list.map(e => `<button class="exItem ${e.date && e.date < t ? 'past' : ''} ${e.id === S.current ? 'cur' : ''}" data-ex="${esc(e.id)}" aria-current="${e.id === S.current && !homeView}" aria-expanded="${e.id === S.current && !homeView}" title="${esc(e.cls + ' · ' + e.title)}" style="--hue:${SUBJ_HUE[e.subject] || 'var(--blue)'}">
     <span class="cl">${esc((e.cls || '?').slice(0, 4))}</span><div><b>${esc(e.cls)} · ${esc(e.subject)}</b>${e.date === t ? '<span class="today">heute</span>' : ''}</div><div><small>${e.date === t ? 'heute' : e.date ? new Date(e.date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }) : 'ohne Datum'} · ${esc(shortTitle(e.title))}</small></div></button>`).join('')
     + (S.exams.length ? `<button class="exMore" id="exMore">Archiv &amp; Vorlagen (${S.exams.length})</button>` : '');
-  document.querySelectorAll('#exList [data-ex]').forEach(b => b.onclick = () => { S.current = b.dataset.ex; homeView = false; picked = null; save(); renderAll(); });
+  document.querySelectorAll('#exList [data-ex]').forEach(b => { b.onclick = () => { S.current = b.dataset.ex; homeView = false; picked = null; save(); renderAll(); }; b.oncontextmenu = e => { e.preventDefault(); openExMenu(e, b); }; });
   if ($('exMore')) $('exMore').onclick = openArchive;
   const ex = exam(); $('tabs').hidden = !ex || homeView; $('editExamBtn').hidden = !ex || homeView; $('homeBtn').setAttribute('aria-current', homeView);
   const curItem = ex && !homeView && document.querySelector(`#exList .exItem.cur`);
@@ -1785,7 +1834,7 @@ function openSettings(sec) {
   $('stSchool').value = st.school || ''; $('stExaminer').value = st.examiner || ''; $('stYear').value = st.year || schoolYear();
   const nd = Object.assign({ subject: 'Englisch', start: '08:00', dur: 15, gap: 5, brk: 15, groupSize: 2 }, st.newEx || {});
   $('dfSubject').value = nd.subject; $('dfStart').value = nd.start; $('dfDur').value = nd.dur; $('dfGap').value = nd.gap; $('dfBrk').value = nd.brk; $('dfSize').value = String(nd.groupSize);
-  $('stDesc').checked = !!st.showDesc; $('stParent').checked = !!st.parentSig; $('stAi').checked = !!st.ai;
+  paintBogDesign(); $('stDesc').checked = !!st.showDesc; $('stParent').checked = !!st.parentSig; $('stAi').checked = !!st.ai;
   paintAi();
   if (NATIVE && NATIVE.version) NATIVE.version().then(v => { $('appVersion').textContent = v; });
   paintLogo(); renderMap();
@@ -1848,6 +1897,10 @@ $('aiTest').onclick = async () => {
 };
 $('stDesc').onchange = e => { S.settings.showDesc = e.target.checked; save(); };
 $('stParent').onchange = e => { S.settings.parentSig = e.target.checked; save(); };
+/* Design der Bewertungsbögen (ISB / Klar / Ruhig) – gilt für alle Prüfungen */
+const BOG_NAME = { isb: 'ISB', klar: 'Klar', ruhig: 'Ruhig' };
+function paintBogDesign() { const d = BOG_NAME[S.settings.bogenDesign] ? S.settings.bogenDesign : 'isb'; document.querySelectorAll('#stBogDesign [data-d]').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d)); }
+document.querySelectorAll('#stBogDesign [data-d]').forEach(b => b.onclick = () => { S.settings.bogenDesign = b.dataset.d; save(); paintBogDesign(); toast(`Bewertungsbögen im Design „${BOG_NAME[b.dataset.d]}“`); });
 $('stAi').onchange = e => { S.settings.ai = e.target.checked; save(); paintAi(); };
 $('setForm').onsubmit = () => renderAll();
 $('addClassBtn').onclick = () => openClassDlg(null);
