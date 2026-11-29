@@ -8,7 +8,7 @@
     const p = Object.assign({}, prefs(), patch); if (F.S.profile) F.S.profile.prefs = p;
     const r = await F.sb.from('profiles').update({ prefs: p }).eq('user_id', F.user.id); if (r.error) throw r.error; return p;
   };
-  const DEF_FOOD = { goal: 'recomp', shake: true, breakfast: ['eier', 'hafer'], lunch: 'spaet', diet: 'alles' };
+  const DEF_FOOD = { goal: 'recomp', shake: true, breakfast: ['eier', 'hafer'], lunch: 'spaet', diet: 'alles', allergies: [], schoolHunger: false };
   const food = () => Object.assign({}, DEF_FOOD, prefs().food || {});
   const r5 = (x) => Math.round(x / 5) * 5, r50 = (x) => Math.round(x / 50) * 50;
 
@@ -37,6 +37,7 @@
     const f = food(), out = [], g = (x) => Math.round(x);
     const sum = known().reduce((t, x) => t + x[1], 0), gap = Math.max(0, n.proteinLo - sum);
     out.push({ k: 'protein', t: `Eiweiß: etwa ${r5(n.proteinLo)} g am Tag`, b: `Bei ${F.fmt(n.kg)} kg sind 1,6 g je kg der Wert, ab dem zusätzliches Eiweiß kaum noch Muskelzuwachs bringt; bis ${r5(n.proteinHi)} g (2,2 g/kg) ist sinnvoll, wenn du Fett verlieren willst. Mit Frühstück und Shake hast du schon etwa ${sum} g, fehlen also meist noch rund ${r5(gap)} g über Mittag und Abend.`, q: 'Morton u. a. 2018 (Metaanalyse, Br J Sports Med)' });
+    if (f.schoolHunger) out.push({ k: 'hunger', t: 'Hunger in der Schule: Frühstück mit Eiweiß, Snack in der großen Pause', b: 'Ein eiweißreiches Frühstück (z. B. deine Eier, oder Haferflocken mit Skyr statt Schokomüsli) hält nachweislich länger satt als ein überwiegend süßes. Plane den Snack fest ein, statt auf den Hunger zu warten: 15–25 g Eiweiß plus etwas Ballaststoff, Vorschläge siehe „Snacks für die Schule“. Der Shake als Pausensnack ist dafür gut geeignet.', q: 'Leidy u. a. 2015 (Am J Clin Nutr); Vander Wal u. a. 2005 (J Am Coll Nutr)' });
     out.push({ k: 'verteilen', t: `${g(n.perMeal * 0.9)}–${g(n.perMeal * 1.1)} g Eiweiß je Mahlzeit, 4-mal am Tag`, b: 'Gleichmäßig verteilt wird Eiweiß besser für den Muskelaufbau genutzt als in einer großen Portion. Faustregel 0,4 g je kg und Mahlzeit.', q: 'Schoenfeld & Aragon 2018 (J Int Soc Sports Nutr)' });
     if (f.lunch === 'spaet') out.push({ k: 'mittag', t: 'Das späte Mittagessen zuhause zur Eiweiß-Mahlzeit machen', b: `Hier lässt sich die Lücke am leichtesten schließen: eine Handfläche Fleisch oder Fisch (ca. 150 g ≈ 30–35 g Eiweiß), alternativ 250 g Magerquark oder Skyr (≈ 30 g), dazu Gemüse und eine Beilage. Trainierst du danach, lieber 2–3 Stunden Abstand oder 1 Stunde vorher nur eine Kleinigkeit (z. B. Banane mit Skyr).`, q: 'ACSM/AND/DC Positionspapier 2016 (Ernährung und Sportleistung)' });
     if (f.shake) out.push({ k: 'shake', t: 'Shake nach dem Training oder abends vor dem Schlafen', b: 'Milcheiweiß enthält Casein, das langsam verdaut wird. 30–40 g vor dem Schlafen erhöhen die Muskelproteinsynthese in der Nacht. An Trainingstagen ist direkt danach genauso gut; entscheidend ist die Tagesmenge.', q: 'Snijders u. a. 2015 (J Nutr); Res u. a. 2012 (Med Sci Sports Exerc)' });
@@ -56,6 +57,42 @@
 
   /* ---------- Ansicht Ernährung ---------- */
   const chip = (act, v, on, l) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${l}</button>`;
+  /* ---------- Snacks gegen Hunger in der Schule ----------
+     Eiweiß und Ballaststoffe sättigen am stärksten (Leidy u. a. 2015); ein eiweißreicher Snack am Nachmittag senkt den Hunger
+     und die spätere Essensmenge (Ortinau u. a. 2014). Allergene je Snack, damit gesperrte Zutaten nie vorgeschlagen werden.
+     Werte pro Portion als Richtwerte. k = kühlen (Kühlakku bis Mittag reicht). */
+  const SNACKS = [
+    { n: 'Skyr oder Magerquark mit Beeren', p: '200 g', e: 22, kcal: 160, k: true, a: ['milch'] },
+    { n: 'High-Protein-Pudding oder -Joghurt', p: '200 g', e: 20, kcal: 150, k: true, a: ['milch'] },
+    { n: 'Zwei hart gekochte Eier', p: '2 Stück', e: 13, kcal: 160, k: false, a: ['ei'], h: 'Hält ungekühlt bis mittags, Salz dazu.' },
+    { n: 'Harzer oder Mainzer Käse', p: '100 g', e: 27, kcal: 120, k: true, a: ['milch'], h: 'Sehr viel Eiweiß, kaum Fett; riecht allerdings.' },
+    { n: 'Vollkornbrot mit Hüttenkäse oder Putenbrust', p: '2 Scheiben', e: 18, kcal: 280, k: false, a: ['gluten', 'milch'], h: 'Vollkorn bringt Ballaststoffe, das hält länger satt.' },
+    { n: 'Beef Jerky (Rind, getrocknet)', p: '30 g', e: 14, kcal: 90, k: false, a: [], h: 'Ungekühlt haltbar, ideal für die Schultasche. Salzreich, also nicht täglich.' },
+    { n: 'Geröstete Edamame', p: '30 g', e: 11, kcal: 130, k: false, a: ['soja'], h: 'Knusprig wie Nüsse, aber eine Hülsenfrucht.' },
+    { n: 'Geröstete Kichererbsen', p: '40 g', e: 8, kcal: 150, k: false, a: [], h: 'Viel Ballaststoff; Hülsenfrüchte sättigen nachweislich gut.' },
+    { n: 'Gemüsesticks mit Hummus', p: '100 g Hummus', e: 8, kcal: 250, k: true, a: ['sesam'], h: 'Hummus enthält Sesam (Tahin).' },
+    { n: 'Apfel oder Banane mit einer Handvoll Mandeln', p: '20 g Mandeln', e: 5, kcal: 210, k: false, a: ['mandel'], h: 'Mandeln als Snack erhöhen die Sättigung, ohne dass insgesamt mehr gegessen wird.' },
+    { n: 'Proteinshake (dein Milcheiweiß-Pulver)', p: '1 Portion in Wasser', e: 25, kcal: 120, k: false, a: ['milch'], h: 'Pulver trocken im Shaker mitnehmen, in der Pause Wasser dazu.' },
+    { n: 'Proteinriegel', p: '1 Riegel', e: 18, kcal: 200, k: false, a: ['spuren'], h: 'Zutatenliste prüfen: manche Riegel enthalten Cashewmus oder „kann Spuren enthalten“.' },
+    { n: 'Milch oder Protein-Kakao', p: '500 ml', e: 17, kcal: 250, k: true, a: ['milch'] }
+  ];
+  const ALG = [['cashew', 'Cashew'], ['pistazie', 'Pistazie'], ['mandel', 'Mandel'], ['haselnuss', 'Haselnuss'], ['erdnuss', 'Erdnuss'], ['sesam', 'Sesam'], ['soja', 'Soja'], ['milch', 'Milch/Laktose'], ['ei', 'Ei'], ['gluten', 'Gluten']];
+  const snacksFor = () => { const al = new Set(food().allergies || []), treeNut = al.has('cashew') || al.has('pistazie');
+    return SNACKS.filter((s) => !s.a.some((x) => al.has(x))).map((s) => Object.assign({}, s, { warn: s.a.includes('spuren') && treeNut })); };
+  // Versteckte Quellen für Cashew/Pistazie (beide gehören zur Familie der Sumachgewächse, Kreuzreaktionen untereinander sind häufig)
+  const hidden = () => { const al = food().allergies || []; if (!al.includes('cashew') && !al.includes('pistazie')) return '';
+    return `<div class="card fd-warn"><b>Achtung, versteckte Cashew und Pistazie</b><ul>
+      <li>Studentenfutter und Nussmischungen</li><li>Pesto (oft Cashew statt Pinienkernen) und vegane Käse- oder Sahneersatz-Produkte (meist Cashew-Basis)</li>
+      <li>Mortadella, Eis, Pralinen, Baklava und Süßgebäck (Pistazie)</li><li>Proteinriegel, Granola und „Nussmus“-Aufstriche</li>
+      <li>Asiatische und indische Gerichte (Currys, Saucen)</li></ul>
+      <div class="small mute">Cashew und Pistazie reagieren oft über Kreuz; auch Mango und rosa Pfeffer gehören zur selben Familie. Ob das bei dir eine Rolle spielt, klärt am besten der Allergologe. Bei „kann Spuren enthalten“ je nach Schwere der Allergie verzichten.</div></div>`; };
+  const snackCard = () => { const l = snacksFor(), f = food();
+    return `<div class="card"><div class="eyebrow" style="margin-bottom:4px">Snacks für die Schule</div>
+      <div class="small mute" style="margin-bottom:8px">Gegen Hunger am Vormittag: Eiweiß und Ballaststoffe sättigen am längsten. Ideal in der großen Pause, etwa 15–25 g Eiweiß.${(f.allergies || []).length ? ' Ohne ' + (f.allergies || []).map((a) => (ALG.find((x) => x[0] === a) || [a, a])[1]).join(', ') + '.' : ''}</div>
+      <div class="list">${l.map((s) => `<div class="it fd-sn"><div class="grow"><b>${esc(s.n)}</b><div class="small mute">${esc(s.p)} · ${s.kcal} kcal${s.k ? ' · kühlen' : ''}</div>${s.h ? `<div class="small${s.warn ? '' : ' mute'}" style="${s.warn ? 'color:var(--warn)' : ''}">${esc(s.h)}</div>` : ''}</div><span class="fd-e">${s.e}<small>g</small></span></div>`).join('')}</div>
+      <div class="eyebrow" style="margin:12px 0 6px">Allergien und Unverträglichkeiten</div><div class="row wrap gap">${ALG.map(([v, l2]) => chip('foodAlg', v, (f.allergies || []).includes(v), l2)).join('')}</div>
+      <div class="small mute" style="margin-top:8px">Quellen: Leidy u. a. 2015 (Am J Clin Nutr); Ortinau u. a. 2014 (Nutr J); Tan & Mattes 2013 (Mandeln, Eur J Clin Nutr); Li u. a. 2014 (Hülsenfrüchte, Obesity).</div></div>${hidden()}`; };
+  F.acts.foodAlg = (t) => upFood((f) => { const v = t.dataset.v, a = f.allergies || []; f.allergies = a.includes(v) ? a.filter((x) => x !== v) : [...a, v]; });
   F.views.m_ernaehrung = () => {
     const n = F.foodNeeds(), f = food(), k = known(), sum = k.reduce((t, x) => t + x[1], 0);
     const lw = F.S.weights[F.S.weights.length - 1], old = !lw || F.addDays(F.today(), -10) > lw.measured_on;
@@ -72,6 +109,7 @@
           <div class="it"><div class="grow">Mittag und Abend</div><b>noch ≈ ${r5(Math.max(0, n.proteinLo - sum))} g</b></div></div>
         <div class="eyebrow" style="margin:12px 0 6px">Frühstück meistens</div><div class="row wrap gap">${chip('foodBf', 'eier', f.breakfast.includes('eier'), 'Eier')}${chip('foodBf', 'hafer', f.breakfast.includes('hafer'), 'Haferflocken/Müsli')}</div>
         <div class="row between" style="margin-top:12px"><div>Täglicher Proteinshake</div><button class="sw ${f.shake ? 'on' : ''}" role="switch" aria-checked="${!!f.shake}" data-act="foodShake"><i></i></button></div></div>
+      ${snackCard()}
       <div class="eyebrow" style="margin:18px 4px 8px">Deine Tipps</div>
       ${tips(n).map((x) => `<details class="card fd-tip"><summary><b>${esc(x.t)}</b></summary><p>${esc(x.b)}</p><div class="small mute">Quelle: ${esc(x.q)}</div></details>`).join('')}
       <div class="row between card"><div><b>Tipp des Tages auf „Heute“</b><div class="small mute">Ein kurzer Tipp, täglich wechselnd</div></div><button class="sw ${prefs().foodTipOff ? '' : 'on'}" role="switch" aria-checked="${!prefs().foodTipOff}" data-act="foodTipTog"><i></i></button></div>
