@@ -78,6 +78,7 @@
     const P = E.params(S.params);
     const bars = MUSC.filter((m) => E.BIG.includes(m) || ['waden', 'rotatoren'].includes(m) || E.prioOf(S.priorities, m, today) === 'schwerpunkt').map((m) => { const n = st[m] || 0, mx = 14; return `<div style="margin:9px 0"><div class="row between small"><span>${E.LABEL[m]}</span><span class="mute">${n} Sätze</span></div><div class="bar" style="margin-top:5px"><div class="band" style="left:${P.corridor_min / mx * 100}%;width:${(P.corridor_max - P.corridor_min) / mx * 100}%"></div><i style="width:${Math.min(100, n / mx * 100)}%"></i></div></div>`; }).join('');
     const recent = recentList(5);
+    if (F.foodCard && !open) h += F.foodCard(); // nach dem Vorschlag: Training bleibt oben
     h += `<div class="grid2"><div><div class="card"><div class="h2">Letzte 7 Tage</div><div class="week">${tiles.join('')}</div><div class="small mute" style="margin-top:10px">K Kraft · R Rad · W Wandern · P Pause</div></div>
       <div class="card"><div class="h2">Aktivitäten</div>${recent || '<div class="mute">Noch nichts eingetragen.</div>'}</div></div>
       <div><div class="card"><div class="row between"><div class="h2">Sätze pro Woche</div><span class="badge">Ziel ${P.corridor_min}–${P.corridor_max}</span></div>${bars}<div class="small mute">${Object.keys(st).length ? '' : 'Noch keine protokollierten Sätze: Aus den übernommenen Einheiten sind keine Sätze bekannt. '}Gezählt werden abgeschlossene Sätze der letzten 7 Tage für die Hauptmuskelgruppe.</div></div>${stravaCard()}</div></div>`;

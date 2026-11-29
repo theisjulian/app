@@ -636,3 +636,23 @@ html[data-theme=miami] .cd-fg{stroke:#ff3d8b}
 .ar-prop[hidden]{display:none}
 .sx-t mark{background:color-mix(in srgb,var(--a) 32%,transparent);color:inherit;border-radius:4px;padding:0 1px}
 .sx-t small.sx-why{color:var(--a);white-space:normal;font-weight:500}
+/* Ernährung und alkoholfreie Tage */
+.fd-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.fd-kpis b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fd-kpis span{font-size:12px;color:var(--mute)}
+.fd-bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden}.fd-bar i{display:block;height:100%;border-radius:99px;background:var(--grad,var(--a))}
+.fd-tip summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.fd-tip summary::-webkit-details-marker{display:none}
+.fd-tip summary:after{content:"+";font-size:20px;color:var(--a);flex:none}.fd-tip[open] summary:after{content:"–"}
+.fd-tip p{margin:10px 0 6px;line-height:1.5}
+.al-hero{display:flex;flex-direction:column;align-items:center;text-align:center}
+.al-ring{--p:0;width:180px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--a) calc(var(--p) * 1%),var(--card2) 0)}
+.al-ring>div{width:150px;aspect-ratio:1;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.al-ring b{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1}.al-ring span{font-size:13px;color:var(--mute);margin-top:4px}
+.al-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.al-d{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;border-radius:12px;background:var(--card2);font-size:11px;color:var(--mute)}
+.al-d i{font-style:normal;font-size:16px;line-height:1}.al-d.ok i{color:var(--ok,#34c759);font-weight:800}.al-d.dr{background:color-mix(in srgb,var(--warn,#f5a524) 18%,var(--card2))}
+.fd-today{display:flex;gap:12px;align-items:stretch;padding:12px}
+.fd-alc{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:76px;padding:6px 10px;border-radius:14px;background:color-mix(in srgb,var(--a) 14%,var(--card2));color:var(--text)}
+.fd-alc b{font-size:24px;font-weight:800;line-height:1}.fd-alc span{font-size:11px;color:var(--mute);text-align:center}
+.fd-tipl{flex:1;text-align:left;color:var(--text);display:flex;flex-direction:column;justify-content:center;gap:2px}.fd-tipl b{font-size:15px;line-height:1.3}
