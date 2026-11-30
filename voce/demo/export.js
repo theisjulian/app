@@ -154,6 +154,105 @@ const Export = (() => {
     return out;
   }
 
+  /* ---------- Bogen-Designs „Klar“ und „Ruhig“ (Einstellung bogenDesign): gleicher Inhalt wie der ISB-Bogen, nur andere Darstellung.
+     klar = feine Linien, viel Weißraum; ruhig = helle Flächen mit farbigem Rand links. ISB (classic) bleibt unverändert. ---------- */
+  let DS = 'classic';
+  const ACC = '1F3A5F', SOFT = 'F3F5F8', LINE = 'C9D1DC', MUTED = '5B6573';
+  const bd = (sz, col) => ({ style: BorderStyle.SINGLE, size: sz, color: col });
+  const tx = (text, o = {}) => new TextRun({ text: String(text ?? ''), font: FONT, size: o.size || 20, bold: !!o.bold, color: o.color, italics: !!o.italics, allCaps: !!o.caps, characterSpacing: o.sp });
+  const mcell = (children, o = {}) => new TableCell({ children: Array.isArray(children) ? children : [children], width: { size: o.w, type: WidthType.DXA }, borders: o.borders || NONE,
+    shading: o.fill ? { type: ShadingType.CLEAR, color: 'auto', fill: o.fill } : undefined, verticalAlign: o.v || VerticalAlign.CENTER, columnSpan: o.span,
+    margins: { top: o.mt ?? 50, bottom: o.mb ?? 50, left: o.ml ?? 0, right: o.mr ?? 0 } });
+  const panel = DSp => DSp === 'ruhig';
+  function mHeader(ex, settings, student, levelLabel, item) {
+    const logo = logoRun(settings, 160, 100);
+    const ref = ex.kind === 'ref'; const day = ref && item && item.date ? item.date : ex.date;
+    const dateTxt = day ? new Date(day + 'T12:00').toLocaleDateString(L.locale) : '';
+    const isOS = SCHEMES[ex.scheme].type !== 'be';
+    const kick = (ref ? L.hsRef : L.hs)(L.subj[ex.subject] || ex.subject);
+    const meta = (a, b) => [tx(a + ' ', { size: 17, color: MUTED }), tx(b || '–', { size: 18 })];
+    const sep = () => tx('     ', { size: 18 });
+    const badge = new Table({ rows: [new TableRow({ children: [mcell(p(tx(levelLabel, { bold: true, size: 22, color: 'FFFFFF' }), { align: AlignmentType.CENTER }), { w: 1100, fill: ACC, mt: 40, mb: 40 })] })],
+      width: { size: 1100, type: WidthType.DXA }, columnWidths: [1100], layout: TableLayoutType.FIXED, alignment: AlignmentType.RIGHT });
+    const left = [
+      p(tx(kick, { size: 17, bold: true, color: ACC, caps: true, sp: 6 })),
+      p(tx(`${student.first} ${student.last}`.trim(), { size: 36, bold: true, color: '111111' }), { before: 60 }),
+      p([...meta(isOS ? L.course + ':' : L.cls + ':', ex.cls), sep(), ...meta((isOS ? L.section : L.year) + ':', settings.year), sep(), ...meta(L.date + ':', dateTxt)], { before: 120 }),
+      p([...meta(L.examiner + ':', settings.examiner), sep(), ...meta(L.school + ':', settings.school)], { before: 40 }),
+    ];
+    const right = [logo ? p(logo, { align: AlignmentType.RIGHT }) : p(tx('')), p(tx(''), { after: 60 }), badge];
+    const head = new Table({ rows: [new TableRow({ children: [mcell(left, { w: W - 2800, v: VerticalAlign.BOTTOM, mb: 120 }), mcell(right, { w: 2800, v: VerticalAlign.TOP, mb: 120 })] })],
+      width: { size: W, type: WidthType.DXA }, columnWidths: [W - 2800, 2800], layout: TableLayoutType.FIXED });
+    const rule = new Paragraph({ children: [], border: { bottom: bd(12, ACC) }, spacing: { after: 0 } });
+    let runs;
+    if (ref) {
+      const tl = /^referat$/i.test(String(ex.title || '').trim()) ? '' : titleIn(ex.title, ex.wlang); const tp = item && item.topic ? String(item.topic).trim() : '';
+      const w = item && item.with && item.with.length ? item.with : null; const wt = w ? (w.length > 1 ? w.slice(0, -1).join(', ') + ' ' + L.and + ' ' + w[w.length - 1] : w[0]) : '';
+      runs = [tl ? tx(tl + (tp || w ? ' · ' : ''), { color: MUTED }) : null, tp ? tx(L.topic + ': ', { bold: true }) : null, tp ? tx(tp) : null, w ? tx((tp ? ' · ' : '') + L.grp + ' ' + wt, { color: MUTED }) : null].filter(Boolean);
+    } else runs = [tx(titleIn(ex.title, ex.wlang), { color: MUTED })];
+    return [head, rule, p(runs.length ? runs : tx(''), { before: 100, after: DENSE ? 120 : 200 })];
+  }
+  /* Bereichskopf: Bezeichnung links, Punkte rechts */
+  function mBar(label, right, ds) {
+    const pan = panel(ds);
+    const cells = [mcell(p(tx(label, { bold: true, size: 21, color: pan ? '111111' : ACC })), { w: W - 3600, fill: pan ? SOFT : undefined, ml: pan ? 160 : 0, mt: pan ? (TIGHT ? 50 : 90) : 40, mb: pan ? 20 : (TIGHT ? 40 : 60), borders: pan ? { ...NONE, left: bd(24, ACC) } : { ...NONE, bottom: bd(6, LINE) } }),
+      mcell(p(right, { align: AlignmentType.RIGHT }), { w: 3600, fill: pan ? SOFT : undefined, mr: pan ? 160 : 0, mt: pan ? (TIGHT ? 50 : 90) : 40, mb: pan ? 20 : (TIGHT ? 40 : 60), borders: pan ? NONE : { ...NONE, bottom: bd(6, LINE) } })];
+    return new TableRow({ cantSplit: true, children: cells });
+  }
+  function mBody(children, ds) {
+    const pan = panel(ds);
+    return new TableRow({ children: [mcell(children, { w: W, span: 2, fill: pan ? SOFT : undefined, ml: pan ? 160 : 0, mr: pan ? 160 : 0, mt: pan ? 20 : (TIGHT ? 40 : 70), mb: pan ? (TIGHT ? 50 : 100) : 20, borders: pan ? { ...NONE, left: bd(24, ACC) } : NONE, v: VerticalAlign.TOP })] });
+  }
+  const mTable = rows => new Table({ rows, width: { size: W, type: WidthType.DXA }, columnWidths: [W - 3600, 3600], layout: TableLayoutType.FIXED });
+  function mCat(ex, settings, c, r) {
+    const sc = SCHEMES[ex.scheme]; const v = r.scores[c]; const isNP = sc.type === 'np'; const label = L.cats[c];
+    const right = isNP ? [tx(L.np + '  ', { size: 18, color: MUTED }), tx(String(v).padStart(2, '0'), { bold: true, size: 22 }), tx(`   ·   ${sc.w[c] * 10} %`, { size: 18, color: MUTED })]
+      : [tx(`${sc.f[c]} × ${fmt(v)} / ${maxOf(ex.scheme, c)} ${L.be}`, { size: 18, color: MUTED }), tx('   =   ', { size: 18, color: MUTED }), tx(`${fmt(v * sc.f[c])} ${L.be}`, { bold: true, size: 21 })];
+    const body = [];
+    const dot = () => tx('•  ', { size: BODY, color: ACC, bold: true });
+    if (settings.showDesc) for (const d of descriptor(ex.scheme, c, v)) body.push(p([dot(), tx(tr(d, ex.wlang), { size: BODY, color: '222222' })], { after: 20 }));
+    const note = String((r.notes || {})[c] || '').trim();
+    if (note) body.push(p([dot(), tx(L.remark + ': ', { bold: true, size: BODY }), tx(note, { size: BODY })], { before: body.length ? (DENSE ? 30 : 60) : 0, after: 0 }));
+    if (!body.length) body.push(p(tx('')), p(tx('')));
+    return [mTable([mBar(label, right, DS), mBody(body, DS)]), gap(DENSE ? 40 : TIGHT ? 60 : panel(DS) ? 110 : 120)];
+  }
+  function mVerdict(text) {
+    return [mTable([mBar(L.verdict, [tx('')], DS), mBody([p(tx(text || '', { size: BODY, color: '111111' }), { line: 276 })], DS)]), gap(DENSE ? 60 : TIGHT ? 90 : 140)];
+  }
+  function mTotals(ex, e) {
+    const sc = SCHEMES[ex.scheme]; const out = [];
+    const lt = { top: bd(4, LINE), bottom: bd(4, LINE), left: bd(4, LINE), right: bd(4, LINE) };
+    const IW = panel(DS) ? W - 320 : W;   /* innerhalb der Fläche (Innenabstand links/rechts) */
+    const WH = panel(DS) ? 'FFFFFF' : undefined;   /* auf der Fläche von „Ruhig“: Schlüssel und Kästen weiß */
+    const kc = (children, o = {}) => mcell(children, { ml: 80, mr: 80, mt: 50, mb: 50, borders: lt, fill: WH, ...o });
+    const big = (lab, val, w) => mcell([p(tx(lab, { size: 16, color: MUTED, caps: true, sp: 8 }), { align: AlignmentType.CENTER }), p(tx(val, { bold: true, size: 30, color: ACC }), { align: AlignmentType.CENTER, before: 20 })], { w, fill: WH, ml: 80, mr: 80, mt: 70, mb: 70, borders: { top: bd(8, ACC), bottom: bd(8, ACC), left: bd(8, ACC), right: bd(8, ACC) } });
+    if (sc.type === 'be') {
+      const key = (ex.pct && ex.pct !== 50) ? keyFromPercent(ex.scheme, ex.pct) : sc.key;
+      const rg = keyRanges(ex.scheme, key); const cw = Math.floor((IW - 1300 - 3000 - 200) / 6);
+      const keyT = new Table({ rows: [
+        new TableRow({ children: [kc(p(tx(sc.badge || sc.label, { bold: true, color: 'FFFFFF', size: 17 })), { w: 850, fill: ACC }), kc(p(tx(L.be, { size: 16, color: MUTED })), { w: 450 }), ...rg.map(x => kc(p(tx(`${fmt(x.from)}–${fmt(x.to)}`, { size: 16, color: x.grade === e.grade ? 'FFFFFF' : '333333', bold: x.grade === e.grade }), { align: AlignmentType.CENTER }), { w: cw, fill: x.grade === e.grade ? ACC : WH }))] }),
+        new TableRow({ children: [kc(p(tx(L.grade, { size: 16, color: MUTED })), { w: 850 }), kc(p(tx('')), { w: 450 }), ...rg.map(x => kc(p(tx(String(x.grade), { bold: true, size: 19, color: x.grade === e.grade ? 'FFFFFF' : '333333' }), { align: AlignmentType.CENTER }), { w: cw, fill: x.grade === e.grade ? ACC : WH }))] }),
+      ], width: { size: 1300 + cw * 6, type: WidthType.DXA }, columnWidths: [850, 450, ...rg.map(() => cw)], layout: TableLayoutType.FIXED });
+      const res = new Table({ rows: [new TableRow({ children: [big(L.reached, `${fmt(e.be)} / ${e.max}`, 1650), mcell(p(tx('')), { w: 100 }), big(L.grade, String(e.grade), 1250)] })],
+        width: { size: 3000, type: WidthType.DXA }, columnWidths: [1650, 100, 1250], layout: TableLayoutType.FIXED });
+      out.push(new Table({ rows: [new TableRow({ children: [mcell(keyT, { w: IW - 3000, v: VerticalAlign.CENTER }), mcell(res, { w: 3000, v: VerticalAlign.CENTER })] })], width: { size: IW, type: WidthType.DXA }, columnWidths: [IW - 3000, 3000], layout: TableLayoutType.FIXED }));
+    } else if (sc.type === 'bep') {
+      out.push(new Table({ rows: [new TableRow({ children: [mcell(p(tx('')), { w: IW - 3700 }), big(L.reached, `${fmt(e.be)} ${L.of} ${e.max}`, 1900), mcell(p(tx('')), { w: 100 }), big(L.np, String(e.np).padStart(2, '0'), 1700)] })],
+        width: { size: IW, type: WidthType.DXA }, columnWidths: [IW - 3700, 1900, 100, 1700], layout: TableLayoutType.FIXED }));
+    } else {
+      out.push(new Table({ rows: [new TableRow({ children: [mcell(p(tx('')), { w: IW - 4100 }), big(L.np, fmt(e.npRaw), 1900), mcell(p(tx('')), { w: 100 }), big(L.npRounded, String(e.np).padStart(2, '0'), 2100)] })],
+        width: { size: IW, type: WidthType.DXA }, columnWidths: [IW - 4100, 1900, 100, 2100], layout: TableLayoutType.FIXED }));
+      if (e.capNote) out.push(p(tx(e.npCapped <= 3 ? L.cap : L.cap4, { italics: true, color: MUTED }), { before: 80 }));
+    }
+    if (panel(DS)) return [mTable([mBar(L.total, [tx('')], DS), mBody([p(tx(''), { after: 40 }), ...out], DS)])];
+    return [mTable([mBar(L.total, [tx('')], DS)]), gap(80), ...out];
+  }
+  function mSign(settings) {
+    const sig = lab => [p(tx(''), { before: DENSE ? 300 : 460 }), new Paragraph({ children: [], border: { bottom: bd(6, '8A94A3') }, spacing: { after: 40 } }), p(tx(lab, { size: 16, color: MUTED }))];
+    return [gap(60), new Table({ rows: [new TableRow({ cantSplit: true, children: [mcell(sig(L.sigT), { w: W / 2 - 300, mr: 0 }), mcell(p(tx('')), { w: 600 }), mcell(settings.parentSig ? sig(L.sigP) : [p(tx(''))], { w: W / 2 - 300 })] })],
+      width: { size: W, type: WidthType.DXA }, columnWidths: [W / 2 - 300, 600, W / 2 - 300], layout: TableLayoutType.FIXED })];
+  }
+
   function sheet(ex, settings, item) {
     const { s, r, e, verdict } = item; const sc = SCHEMES[ex.scheme];
     /* Viel Text (lange Notizen + Worturteil): etwas engere Abstände, damit der Bogen auf eine Seite passt */
@@ -165,8 +264,10 @@ const Export = (() => {
     for (const c of catsOf(ex.scheme)) { const ds = settings.showDesc ? descriptor(ex.scheme, c, r.scores[c]) : []; est += 2 + ds.reduce((a, d) => a + lines(tr(d, ex.wlang)), 0); const n = String((r.notes || {})[c] || '').trim(); if (n) est += lines(L.remark + ': ' + n); }
     est += sc.type === 'be' ? 7 : 3;   /* Gesamtbewertung: Notenschlüssel + Ergebnis bzw. Notenpunkte */
     if (ex.kind === 'ref' && item.topic) est += lines(item.topic) - 1;
-    DENSE = est > 39; BODY = DENSE ? 18 : 20; if (DENSE) TIGHT = true;
+    /* Klar/Ruhig brauchen im Kopf etwas mehr Platz → zwei Zeilen früher verdichten */
+    DENSE = est > (DS === 'classic' ? 39 : 37); BODY = DENSE ? 18 : 20; if (DENSE) TIGHT = true;
     const level = sc.type === 'np' ? 'Q 12/13' : sc.type === 'bep' ? 'B1' : (sc.badge || sc.label);
+    if (DS !== 'classic') return [...mHeader(ex, settings, s, level, item), ...catsOf(ex.scheme).flatMap(c => mCat(ex, settings, c, r)), ...mVerdict(verdict), ...mTotals(ex, e), ...mSign(settings)];
     return [...header(ex, settings, s, level, item), ...catsOf(ex.scheme).flatMap(c => catBlock(ex, settings, c, r)), ...verdictBlock(verdict), ...totals(ex, e), ...signatures(settings)];
   }
 
@@ -215,7 +316,7 @@ const Export = (() => {
   function toastMsg(m) { const el = document.getElementById('toast'); if (!el) return; el.textContent = m; el.classList.add('show'); clearTimeout(toastMsg._t); toastMsg._t = setTimeout(() => el.classList.remove('show'), 2400); }
 
   async function sheets(ex, settings, items, all) {
-    L = LBL[ex.wlang] || LBL.de; SRCEX = ex;
+    L = LBL[ex.wlang] || LBL.de; SRCEX = ex; DS = { klar: 'klar', ruhig: 'ruhig' }[settings.bogenDesign] || 'classic';
     const blob = await Packer.toArrayBuffer(doc(null, items.map(it => sheet(ex, settings, it)), false));
     const ref = ex.kind === 'ref';
     const name = fileBase(ex, all ? (ref ? 'Bewertungsbögen Referate' : 'Bewertungsbögen') : `Bewertungsbogen ${ref ? 'Referat ' : ''}${items[0].s.last} ${items[0].s.first}`) + '.docx';

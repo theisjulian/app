@@ -64,18 +64,26 @@
     hamstring: 'beinbeuger', hamstrings: 'beinbeuger', quad: 'quadrizeps beinstrecker', quads: 'quadrizeps beinstrecker', abs: 'rumpf crunch', dip: 'dips', pullup: 'klimmzug',
     chinup: 'chin klimmzug', raise: 'heben', extension: 'strecker strecken', curl: 'curl', plank: 'unterarmstutz stutz', stutz: 'unterarmstutz plank',
     dehnen: 'dehnung dehn', stretch: 'dehnung', mobility: 'mobilitat', haltung: 'mobilitat nacken bws', bws: 'brustwirbelsaule', therapie: 'therapieplan',
-    klimmzug: 'klimmzug chin', liegestutz: 'liegestutz push up', pushup: 'liegestutz', crunch: 'crunch', wade: 'waden' };
+    klimmzug: 'klimmzug chin', liegestutz: 'liegestutz push up', pushup: 'liegestutz', crunch: 'crunch', wade: 'waden',
+    hang: 'dead hang hangen', hangen: 'dead hang hangendes', haengen: 'dead hang', griff: 'unterarme hang farmer flexbar', grip: 'unterarme hang farmer', griffkraft: 'unterarme hang farmer',
+    unterarm: 'unterarme', tennisarm: 'handgelenk flexbar unterarme', tennisellenbogen: 'handgelenk flexbar unterarme', golferarm: 'handgelenk flexbar',
+    carry: 'tragen farmer suitcase waiter', tragen: 'tragen farmer suitcase waiter', farmer: 'farmers', koffer: 'suitcase',
+    knie: 'step down spanish kniebeuge beinstrecker', patella: 'spanish step down', hufte: 'gesass abduktion clamshell monster 90 90', huefte: 'gesass abduktion clamshell',
+    swing: 'kettlebell', kb: 'kettlebell', isometrisch: 'halten stutz wandsitzen spanish', halten: 'halten stutz hang', physio: 'therapieplan', reha: 'therapieplan step down spanish',
+    ruckenschmerz: 'mcgill bird dog seitstutz', bandscheibe: 'mcgill bird dog seitstutz', lws: 'mcgill bird dog', mcgill: 'mcgill bird seitstutz',
+    po: 'gesass hip thrust glute', trapez: 'shrugs schulterheben', nackenmuskel: 'shrugs nacken', adduktor: 'adduktoren', abduktor: 'abduktoren abduktion' };
   F.exSearch = (q, list) => {
     const toks = nz(q).split(' ').filter((t) => t.length >= 2 || /\d/.test(t)); if (!toks.length) return list.map((e) => ({ e, sc: 0 }));
     const freq = F.exFreq ? F.exFreq(90) : {};
     const prep = (e) => e._sx || (e._sx = { name: nz(e.name), nw: nz(e.name).split(' '),
       mus: nz((e.muscles_primary || []).map((m) => (E.LABEL[m] || '') + ' ' + m).join(' ')), sec: nz((e.muscles_secondary || []).map((m) => (E.LABEL[m] || '') + ' ' + m).join(' ')),
-      eq: nz((e.equipment || []).concat(e.equipment_alt || []).map((i) => (F.itemLabel ? F.itemLabel(i) : '') + ' ' + i).join(' ')), pat: nz(e.pattern) });
+      eq: nz((e.equipment || []).concat(e.equipment_alt || []).map((i) => (F.itemLabel ? F.itemLabel(i) : '') + ' ' + i).join(' ')), pat: nz(e.pattern), txt: nz((e.content || {}).hinweis || '') });
     const tokScore = (x, t) => {
       let best = 0;
       for (const w of x.nw) { if (w === t) best = Math.max(best, 14); else if (w.startsWith(t)) best = Math.max(best, 11); else if (w.includes(t) && t.length >= 3) best = Math.max(best, 4); } // mitten im Wort zählt weniger (sonst passt „rücken“ auf „drücken“)
       if (x.mus.includes(t)) best = Math.max(best, 7); if (x.eq.includes(t)) best = Math.max(best, 5); if (x.sec.includes(t)) best = Math.max(best, 3); if (x.pat.includes(t)) best = Math.max(best, 3);
       if (!best && SYN[t]) for (const sy of SYN[t].split(' ')) if (x.name.includes(sy)) best = Math.max(best, 8); else if (x.mus.includes(sy) || x.eq.includes(sy) || x.pat.includes(sy)) best = Math.max(best, 5);
+      if (t.length >= 5 && x.txt.includes(t)) best = Math.max(best, t.length >= 8 ? 9 : 2); // Hinweis nennt es (z. B. „Tennisellenbogen“)
       if (!best && t.length >= 4) { const tol = t.length >= 7 ? 2 : 1; for (const w of x.nw.concat(x.mus.split(' '), x.eq.split(' '))) if (w.length >= 3 && (lev(t, w) <= tol || (w.length > t.length && lev(t, w.slice(0, t.length)) <= tol))) { best = Math.max(best, 4); break; } }
       return best;
     };
