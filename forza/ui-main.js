@@ -121,6 +121,8 @@
   F.views.kalender = () => {
     const S = F.S, c = F.ui.cal, today = F.today();
     if (c.y === null) { c.y = +today.slice(0, 4); c.m = +today.slice(5, 7) - 1; c.sel = today; }
+    // Gewählter Tag gehört nicht zum angezeigten Monat (z. B. nach Monatswechsel): keine Auswahl statt Absturz
+    if (c.sel && (+c.sel.slice(0, 4) !== c.y || +c.sel.slice(5, 7) - 1 !== c.m)) c.sel = null;
     const first = new Date(c.y, c.m, 1), lead = (first.getDay() + 6) % 7, days = new Date(c.y, c.m + 1, 0).getDate();
     let cells = ''; ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach((w) => (cells += `<div class="hd">${w}</div>`));
     for (let i = 0; i < lead; i++) cells += '<div></div>';
@@ -135,16 +137,21 @@
     const am = S.activities.filter((a) => a.start_at.startsWith(`${c.y}-${String(c.m + 1).padStart(2, '0')}`));
     const sel = c.sel, ss = S.sessions.filter((s) => s.session_date === sel), aa = S.activities.filter((a) => a.start_at.slice(0, 10) === sel), ab = S.absences.filter((a) => a.from_date <= sel && a.to_date >= sel);
     const stl = { geplant: 'geplant', gefuehrt: 'im Verlauf geführt', bestaetigt: 'bestätigt', ausgelassen: 'ausgelassen' };
-    const det = `<div class="card"><div class="row between"><div class="h2">${F.dlabel(sel)}</div><button class="btn sm" data-act="addEntry" data-d="${sel}">${F.icon.plus.replace('<svg', '<svg width="16" height="16"')} Eintragen</button></div>
+    const det = !sel ? "" : `<div class="card"><div class="row between"><div class="h2">${F.dlabel(sel)}</div><button class="btn sm" data-act="addEntry" data-d="${sel}">${F.icon.plus.replace('<svg', '<svg width="16" height="16"')} Eintragen</button></div>
       ${ss.map((s) => `<div class="list"><div class="it"><div class="ico">${F.icon.dumb}</div><div class="grow"><b>${esc(s.title || 'Training')}</b><div class="small mute">${stl[s.status]}${s.duration_min || s.planned_minutes ? ' · ' + (s.duration_min || s.planned_minutes) + ' min' : ''}${s.source === 'chat_import' ? ' · aus früherem Verlauf übernommen' : ''}</div></div><button class="mute" data-act="delSession" data-id="${s.id}" aria-label="Löschen">✕</button></div></div>`).join('')}
       ${aa.map((a) => { const e = E.energy(a, F.weightNow()); return `<div class="list"><div class="it"><div class="ico">${F.icon[kind(a) === 'r' ? 'bike' : kind(a) === 'h' ? 'hike' : 'dumb']}</div><div class="grow"><b>${esc(a.name || F.sportName(a.sport))}</b><div class="small mute">${F.sportName(a.sport)}${a.distance_m ? ' · ' + F.fmt(Math.round(a.distance_m / 100) / 10) + ' km' : ''}${a.moving_s ? ' · ' + Math.floor(a.moving_s / 3600) + ' h ' + String(Math.round(a.moving_s % 3600 / 60)).padStart(2, '0') + ' min' : ''}${a.avg_watts ? ' · Ø ' + Math.round(a.avg_watts) + ' W' : ''}<br>≈ ${e.kcal.toLocaleString('de-DE')} kcal (Schätzung, ${esc(e.method)})</div></div></div></div>`; }).join('')}
       ${ab.map((a) => `<div class="list"><div class="it"><div class="ico">${F.icon.warn}</div><div class="grow"><b>${{ pause: 'Pause', krank: 'Krank', schmerz: 'Schmerz', reise: 'Unterwegs', urlaub: 'Urlaub', ski: 'Skiurlaub' }[a.kind]}</b><div class="small mute">${F.dshort(a.from_date)}–${F.dshort(a.to_date)}${a.note ? ' · ' + esc(a.note) : ''}</div></div><button class="mute" data-act="delAbs" data-id="${a.id}" aria-label="Löschen">✕</button></div></div>`).join('')}
       ${!ss.length && !aa.length && !ab.length ? '<div class="mute">Nichts eingetragen.</div>' : ''}</div>`;
     return `<div class="row between" style="margin-bottom:12px"><div class="h1">Kalender</div></div>
-      <div class="row between" style="margin-bottom:10px"><button class="btn sm ghost" data-act="calMove" data-n="-1" aria-label="Vorheriger Monat">‹</button><b>${F.MON[c.m]} ${c.y}</b><button class="btn sm ghost" data-act="calMove" data-n="1" aria-label="Nächster Monat">›</button></div>
-      <div class="cal">${cells}</div><div class="small mute" style="margin:10px 2px 16px">${mm} × Kraft · ${am.filter((a) => RIDE.includes(a.sport)).length} × Rad · ${am.filter((a) => HIKE.includes(a.sport)).length} × Wandern</div>${det}`;
+      <div class="row between" style="margin-bottom:10px"><button class="btn sm ghost" data-act="calMove" data-n="-1" aria-label="Vorheriger Monat">‹</button><button class="cal-t" data-act="calToday" aria-label="Zum aktuellen Monat"><b>${F.MON[c.m]} ${c.y}</b>${(c.y !== +today.slice(0, 4) || c.m !== +today.slice(5, 7) - 1) ? '<span class="cal-h">zurück zu heute</span>' : ''}</button><button class="btn sm ghost" data-act="calMove" data-n="1" aria-label="Nächster Monat">›</button></div>
+      <div class="cal">${cells}</div><div class="small mute" style="margin:10px 2px 16px">${(() => { const r = am.filter((a) => RIDE.includes(a.sport)).length, w = am.filter((a) => HIKE.includes(a.sport)).length, p = [mm && mm + ' × Kraft', r && r + ' × Rad', w && w + ' × Wandern'].filter(Boolean); return p.length ? 'Im Monat: ' + p.join(' · ') : 'In diesem Monat noch nichts eingetragen'; })()}</div>${det}`;
   };
   F.acts.calSel = (t) => { F.ui.cal.sel = t.dataset.d; F.render(); };
+  F.acts.calToday = () => { const c = F.ui.cal; c.y = null; c.m = null; c.sel = null; F.render(); };
+  // Monat wechseln per Wischen über den Kalender (waagerecht, nicht beim Scrollen)
+  { let x0 = null, y0 = 0; document.addEventListener('touchstart', (e) => { x0 = e.target.closest && e.target.closest('.cal') ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', (e) => { if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { F.acts.calMove({ dataset: { n: dx < 0 ? '1' : '-1' } }); const g = document.querySelector('.cal'); if (g) g.animate([{ opacity: 0.3, transform: `translateX(${dx < 0 ? 24 : -24}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' }); } }, { passive: true }); }
   F.acts.calMove = (t) => { const c = F.ui.cal; if (c.y == null || c.m == null) { const d = F.dparse(c.sel || F.today()); c.y = d.getFullYear(); c.m = d.getMonth(); } c.m += Number(t.dataset.n); if (c.m < 0) { c.m = 11; c.y--; } if (c.m > 11) { c.m = 0; c.y++; } F.render(); };
   F.acts.addEntry = (t) => {
     const d = t.dataset.d, sp = F.activeSplit();
