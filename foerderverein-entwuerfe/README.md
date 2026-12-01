@@ -13,7 +13,7 @@ Schriften liegen lokal in `assets/schriften/`.
 
 ```
 foerderverein-entwuerfe/
-├── index.html              Anmeldung + Übersicht (Auswahl, Website, Logo, Drucksachen, offene Punkte, Archiv)
+├── index.html              Anmeldung + Übersicht (Website, Logo, Drucksachen, Umsetzung, Archiv)
 ├── logo.html               Logo „Modern“: Vorher/Nachher, Baukasten (Form × Fassung × Hintergrund), Downloads
 ├── website/                ausgearbeitete Website „Klassisch“
 │   ├── index.html          One-Pager (Logo-Variante per ?logo=klar|klar-blau|kachel|kachel-tinte)
@@ -25,9 +25,8 @@ foerderverein-entwuerfe/
 │   ├── satzung.json        Satzungstext (wortgetreu, einzige Quelle für Web und PDF)
 │   ├── beitrittserklaerung.html
 │   ├── satzung-druck.html  (erzeugt)
-│   ├── fragebogen.html     Fragen an den Vorstand → fragebogen.pdf (ausfüllbar)
 │   ├── erzeugen.js         baut Satzungsseite und alle PDFs
-│   └── formularfelder.py   macht Beitrittserklärung und Fragebogen ausfüllbar
+│   └── formularfelder.py   macht die Beitrittserklärung ausfüllbar
 ├── werkzeuge/              Logo-Generator (logo.py), PNG-Export (logo-png.js), ZIP (logo-zip.py), Unterseiten (unterseiten.py)
 ├── konzepte/               Archiv: die fünf ersten Konzepte
 ├── logos.html              Archiv: erste Logo-Präsentation
