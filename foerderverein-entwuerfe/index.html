@@ -184,17 +184,6 @@
   .logo-band small { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: var(--grau); }
   .logo-band .blau small { color: rgba(255,255,255,.6); }
   @media (max-width: 860px) { .logo-band { grid-template-columns: 1fr; } }
-  /* Fragebogen */
-  .fb { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
-  .fb .blaetter { position: relative; padding: 0 40px 40px 0; }
-  .fb .blaetter .blatt + .blatt { position: absolute; right: 0; bottom: 0; width: 70%; transform: rotate(3deg); }
-  .fb ol { list-style: none; margin: 0 0 28px; padding: 0; counter-reset: f; }
-  .fb ol li { counter-increment: f; display: grid; grid-template-columns: 44px 1fr; gap: 6px; padding: 18px 0; border-top: 1px solid var(--linie); }
-  .fb ol li::before { content: counter(f); width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ziegel); color: var(--ziegel); display: grid; place-items: center; font: 500 14px/1 var(--titel); }
-  .fb ol strong { display: block; font-weight: 600; }
-  .fb ol span { color: #4a5566; font-size: 15.5px; }
-  .fb .knoepfe { display: flex; flex-wrap: wrap; gap: 12px; }
-  @media (max-width: 960px) { .fb { grid-template-columns: 1fr; } .fb .blaetter { max-width: 420px; } }
   /* Aufklappbereiche */
   .klappe + .klappe { margin-top: 16px; }
   .klappe-inhalt { padding: 0 30px 34px; }
@@ -227,7 +216,6 @@
       <nav class="m-nav" aria-label="Abschnitte">
         <a class="optional" href="#website">Website</a>
         <a class="optional" href="#logo">Logo</a>
-        <a class="optional" href="#fragen">Fragen an den Vorstand</a>
         <a class="optional" href="#archiv">Archiv</a>
         <button type="button" data-abmelden>Abmelden</button>
       </nav>
@@ -334,29 +322,6 @@
     </div>
   </section>
 
-  <section class="m-abschnitt papier" id="fragen">
-    <div class="wrap">
-      <div class="m-kopfzeile einblenden">
-        <div><p class="ueber">Für die nächste Runde</p><h2 class="titel serif">Fragen an den <em>Vorstand</em></h2></div>
-        <p class="lead">Ein zweiseitiger Fragebogen, am Computer ausfüllbar. Er sammelt alles, was für die fertige Seite noch fehlt – vor allem zwei, drei konkrete Förderprojekte.</p>
-      </div>
-      <div class="fb">
-        <div class="blaetter einblenden">
-          <a class="blatt" href="drucksachen/fragebogen.pdf" aria-label="Fragebogen als PDF öffnen"><div class="schirm"><iframe data-src="drucksachen/fragebogen.html" data-breite="794" title="Vorschau Fragebogen" tabindex="-1" aria-hidden="true"></iframe><span class="klick"></span></div></a>
-        </div>
-        <div class="einblenden">
-          <ol>
-            <li><div><strong>Zwei bis drei Förderprojekte</strong><span>Was wurde gefördert, wann, was wurde dadurch möglich? Dazu: Gibt es ein Foto, oder nehmen wir ein Symbolbild? Auf der Website erscheinen sie unter „Zuletzt gefördert“.</span></div></li>
-            <li><div><strong>Daten für Chronik und „Damals und heute“</strong><span>Jahr der Generalsanierung, Jahr der Umbenennung in Oskar-von-Miller-Gymnasium, Gründungsjahr 1990 oder 1991.</span></div></li>
-            <li><div><strong>Vorstand und Satzung</strong><span>Schriftführer/in, Schreibweise der Stellvertretung, ob die Ganztagsbetreuung noch aktuell ist.</span></div></li>
-            <li><div><strong>Impressum und Rechte</strong><span>Telefonnummer, E-Mail-Adresse, Zustimmung von Britta Mangold, Bestätigung zum Turmzeichen, Quelle des alten Schulhaus-Fotos.</span></div></li>
-          </ol>
-          <div class="knoepfe"><a class="knopf" href="drucksachen/fragebogen.pdf" download>Fragebogen laden (PDF)</a></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="m-abschnitt" id="archiv" style="padding-top: clamp(64px, 8vw, 112px)">
     <div class="wrap">
       <details class="archiv klappe einblenden">
@@ -364,7 +329,7 @@
         <div class="klappe-inhalt">
           <ol class="schritte">
             <li class="fertig"><h3>Auswählen</h3><p>Konzept „Klassisch“ und Logo „Modern“ sind gewählt.</p></li>
-            <li><h3>Bestätigen</h3><p>Fragebogen ausfüllen, Texte gemeinsam durchgehen.</p></li>
+            <li><h3>Bestätigen</h3><p>Offene Fragen klären, Texte gemeinsam durchgehen.</p></li>
             <li><h3>Umsetzen</h3><p>Aufbau in WordPress, inklusive Impressum und Datenschutz.</p></li>
             <li><h3>Starten</h3><p>Die neue Seite geht unter freunde-ovmg.de online.</p></li>
           </ol>

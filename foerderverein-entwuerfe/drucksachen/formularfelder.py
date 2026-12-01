@@ -1,4 +1,4 @@
-"""Macht die Formulare (Beitrittserklärung, Fragebogen) am Computer ausfüllbar.
+"""Macht die Formulare (derzeit die Beitrittserklärung) am Computer ausfüllbar.
 Liest die von erzeugen.js vermessenen Positionen aus drucksachen/felder*.json."""
 import json, os
 from pypdf import PdfReader, PdfWriter

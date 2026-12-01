@@ -4,7 +4,6 @@
    1. Satzung (Text in drucksachen/satzung.json) -> website/satzung.html (Abschnitt zwischen den Markern)
                                                  -> drucksachen/satzung-druck.html -> website/dokumente/satzung.pdf
    2. drucksachen/beitrittserklaerung.html -> website/dokumente/beitrittserklaerung.pdf (+ Feldpositionen)
-   3. drucksachen/fragebogen.html -> drucksachen/fragebogen.pdf (Fragen an den Vorstand)
    Benötigt Playwright mit Chromium. */
 const fs = require('fs');
 const path = require('path');
@@ -97,7 +96,6 @@ fs.writeFileSync(D('drucksachen/satzung-druck.html'), druck);
   // Formulare: Felder je Seite vermessen (A4 = 1122,52 CSS-Pixel hoch)
   const formulare = [
     ['drucksachen/beitrittserklaerung.html', 'website/dokumente/beitrittserklaerung.pdf', 'drucksachen/felder.json'],
-    ['drucksachen/fragebogen.html', 'drucksachen/fragebogen.pdf', 'drucksachen/felder-fragebogen.json'],
   ];
   let anzahl = 0;
   for (const [quelle, ziel, json] of formulare) {
@@ -116,5 +114,5 @@ fs.writeFileSync(D('drucksachen/satzung-druck.html'), druck);
     anzahl += felder.length;
   }
   await browser.close();
-  console.log('Satzung, Beitrittserklärung und Fragebogen erzeugt,', anzahl, 'Formularfelder vermessen.');
+  console.log('Satzung und Beitrittserklärung erzeugt,', anzahl, 'Formularfelder vermessen.');
 })();
