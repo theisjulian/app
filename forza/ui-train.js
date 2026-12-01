@@ -439,7 +439,7 @@
   /* Haltungsblock: ein Angebot am Ende statt fester Übungen in der Liste */
   const postureEx = (s) => { const P = E.params(F.S.params); if (!P.posture_block || !s || s.kind !== 'kraft' || s.session_exercises.some((se) => (F.S.exById[se.exercise_id] || {}).dosage_profile === 'M')) return [];
     return E.mobilityPick({ exercises: F.S.exercises, items: F.items().items, userEx: F.S.userEx, painEx: F.painSet(), sessions: F.S.sessions, goals: [], studio: F.items().kind === 'studio' }, P, 3); };
-  const postureOffer = (s) => { const th = F.therapyOffer ? F.therapyOffer(s) : ''; if (th) return th; const l = postureEx(s); return l.length ? `<button class="btn block" style="margin-top:10px" data-act="addPosture">Haltung anhängen · ${l.length} Übungen, ca. 4 min</button>` : ''; };
+  const postureOffer = (s) => { const mo = F.mobOffer ? F.mobOffer(s) : '', th = F.therapyOffer ? F.therapyOffer(s) : ''; if (mo || th) return mo + th; const l = postureEx(s); return l.length ? `<button class="btn block" style="margin-top:10px" data-act="addPosture">Haltung anhängen · ${l.length} Übungen, ca. 4 min</button>` : ''; };
   F.acts.addPosture = async () => {
     const s = F.openSession(), items = postureEx(s); if (!items.length) return;
     const ses = await F.sb.from('session_exercises').insert(items.map((it, i) => ({ session_id: s.id, exercise_id: it.exercise_id, position: s.session_exercises.length + i, planned_sets: it.sets, planned_reps: it.reps.join('–'), why: it.load_text }))).select(); if (ses.error) throw ses.error;
