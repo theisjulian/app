@@ -20,7 +20,7 @@ def seite(titel, beschreibung, inhalt, aktiv):
     h = re.sub(r'<meta name="description" content=".*?">', '<meta name="description" content="%s">' % beschreibung, h)
     r = rest.replace('<a class="an" href="index.html" aria-current="page">Startseite</a>', '<a href="index.html">Startseite</a>')
     if aktiv: r = r.replace('<a href="%s">' % aktiv, '<a class="an" href="%s" aria-current="page">' % aktiv)
-    return h + '<body>\n<div class="fortschritt" aria-hidden="true"></div>\n\n' + kopf + '\n\n' + inhalt + '\n\n' + fuss + '\n\n' + r + '\n</body>\n</html>\n'
+    return h + '<body>\n' + kopf + '\n\n' + inhalt + '\n\n' + fuss + '\n\n' + r + '\n</body>\n</html>\n'
 
 SATZUNG = '''<main>
 <section class="satzung-kopf">

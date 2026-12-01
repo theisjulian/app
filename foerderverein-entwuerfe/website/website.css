@@ -78,11 +78,11 @@ a { color: inherit; }
   .kopf { background: rgba(255,255,255,0.84); -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px); }
 }
 .kopf.gescrollt { border-bottom-color: var(--linie); box-shadow: 0 12px 32px -24px rgba(16,40,75,0.35); }
-.kopf .wrap { display: flex; align-items: center; justify-content: space-between; height: 84px; transition: height .4s var(--sanft); }
-.kopf.gescrollt .wrap { height: 68px; }
+.kopf .wrap { display: flex; align-items: center; justify-content: space-between; height: 92px; transition: height .4s var(--sanft); }
+.kopf.gescrollt .wrap { height: 74px; }
 .marke { display: block; flex: none; margin-right: 24px; }
-.marke img { height: 48px; width: auto; transition: height .4s var(--sanft); }
-.kopf.gescrollt .marke img { height: 40px; }
+.marke img { height: 58px; width: auto; transition: height .4s var(--sanft); }
+.kopf.gescrollt .marke img { height: 50px; }
 .menue { display: flex; align-items: center; }
 .menue a { margin-left: clamp(18px, 2.2vw, 34px); }
 .menue a:not(.knopf) { position: relative; font-size: 15px; font-weight: 500; color: var(--tinte); text-decoration: none; padding: 6px 0; }
@@ -116,12 +116,11 @@ a { color: inherit; }
 @keyframes menueAuf { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @-webkit-keyframes menueAuf { from { opacity: 0; -webkit-transform: translateY(14px); } to { opacity: 1; -webkit-transform: none; } }
 @media (max-width: 520px) {
-  .marke img, .kopf.gescrollt .marke img { height: 38px; }
+  .marke img, .kopf.gescrollt .marke img { height: 46px; }
   .menue-knopf > span:not(.striche) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .menue-knopf .striche { margin-right: 0; }
 }
 
-.fortschritt { position: fixed; left: 0; top: 0; z-index: 60; width: 100%; height: 2px; background: var(--ziegel); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
 
 /* Held */
 .held { position: relative; padding: clamp(36px, 5vw, 72px) 0 clamp(64px, 7vw, 104px); overflow: hidden; }
@@ -141,38 +140,14 @@ a { color: inherit; }
 .bogen-bild { position: relative; height: 0; padding-top: 135%; border-radius: 999px 999px 0 0; overflow: hidden; background: var(--stein); -webkit-mask-image: -webkit-radial-gradient(white, black); }
 .bogen-bild img { position: absolute; top: -6%; left: 0; width: 100%; height: 112%; object-fit: cover; object-position: 38% 30%; }
 .bogen figcaption { position: absolute; left: 0; bottom: -34px; font-size: 12.5px; color: var(--text-3); }
-.siegelring { position: absolute; left: -52px; bottom: 56px; width: 118px; height: 118px; border-radius: 50%; background: var(--weiss); box-shadow: 0 18px 40px -18px rgba(16,40,75,0.45); display: flex; align-items: center; justify-content: center; }
-.siegelring svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-.siegelring text { font: 500 9.4px var(--marke); letter-spacing: 0.32em; fill: var(--tinte); text-transform: uppercase; }
-.siegelring img { width: 46px; height: 46px; }
-.weiter { position: absolute; left: 50%; bottom: 22px; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); font: 500 11px/1 var(--marke); letter-spacing: .2em; text-transform: uppercase; color: var(--text-3); text-decoration: none; }
-.weiter i { display: block; width: 1px; height: 38px; margin-top: 10px; background: linear-gradient(var(--ziegel), var(--ziegel)) 0 0 / 1px 0 no-repeat, var(--linie); }
-.bewegung .weiter i { -webkit-animation: rinnen 2.4s var(--sanft) infinite; animation: rinnen 2.4s var(--sanft) infinite; }
-@keyframes rinnen { 0% { background-size: 1px 0; background-position: 0 0; } 50% { background-size: 1px 100%; background-position: 0 0; } 51% { background-position: 0 100%; } 100% { background-size: 1px 0; background-position: 0 100%; } }
-@-webkit-keyframes rinnen { 0% { background-size: 1px 0; background-position: 0 0; } 50% { background-size: 1px 100%; background-position: 0 0; } 51% { background-position: 0 100%; } 100% { background-size: 1px 0; background-position: 0 100%; } }
-.bewegung .siegelring svg { -webkit-animation: drehen 40s linear infinite; animation: drehen 40s linear infinite; }
-@keyframes drehen { to { transform: rotate(360deg); } }
-@-webkit-keyframes drehen { to { -webkit-transform: rotate(360deg); } }
 
 @media (max-width: 920px) {
   .held .wrap { flex-direction: column; align-items: stretch; }
   .held-text { margin: 0 0 56px; max-width: none; }
   .bogen { align-self: center; width: 100%; max-width: 440px; }
-  .siegelring { left: -14px; width: 96px; height: 96px; }
-  .siegelring img { width: 36px; height: 36px; }
-  .weiter { display: none; }
 }
 @media (max-width: 520px) { .bogen-rahmen { top: 14px; right: -10px; bottom: -14px; left: 14px; } }
 
-/* Laufband */
-.laufband { overflow: hidden; border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); background: var(--weiss); padding: 22px 0; }
-.laufband-spur { display: flex; width: -webkit-max-content; width: max-content; }
-.laufband span { display: flex; align-items: center; flex: none; padding: 0 28px; font: italic 400 clamp(22px, 2.4vw, 32px)/1 var(--serif); color: var(--tinte); white-space: nowrap; }
-.laufband span::after { content: ''; width: 7px; height: 7px; margin-left: 56px; border: 1px solid var(--ziegel); transform: rotate(45deg); }
-.bewegung .laufband-spur { -webkit-animation: laufen 48s linear infinite; animation: laufen 48s linear infinite; }
-.laufband:hover .laufband-spur { -webkit-animation-play-state: paused; animation-play-state: paused; }
-@keyframes laufen { to { transform: translateX(-50%); } }
-@-webkit-keyframes laufen { to { -webkit-transform: translateX(-50%); } }
 
 /* Abschnitte */
 .abschnitt { padding: clamp(84px, 10vw, 148px) 0; position: relative; }
@@ -218,7 +193,7 @@ a { color: inherit; }
 .rahmen img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--sanft); }
 .haus-damals .rahmen { padding-top: 115%; }
 .haus-heute .rahmen { padding-top: 75%; }
-.haus figure:hover .rahmen img { transform: scale(1.035); }
+.haus figure:hover .rahmen img { transform: scale(1.02); }
 .haus-damals .rahmen img { -webkit-filter: grayscale(1) contrast(1.05) sepia(.12); filter: grayscale(1) contrast(1.05) sepia(.12); }
 .haus figcaption { display: flex; align-items: baseline; margin-top: 18px; color: var(--text-2); font-size: 15px; }
 .haus .jahr { margin-right: 16px; font: 400 clamp(44px, 5vw, 72px)/0.9 var(--serif); color: var(--blau); letter-spacing: -0.02em; }
@@ -230,26 +205,24 @@ a { color: inherit; }
 .rundgang { position: relative; background: var(--weiss); }
 .rundgang-kopf { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 32px; }
 .rundgang-kopf .h3 { font-size: clamp(26px, 2.6vw, 36px); }
-.rundgang-kopf p { margin: 0 0 0 24px; color: var(--text-3); font-size: 14px; }
+.rundgang-nav { display: flex; align-items: center; margin-left: 24px; color: var(--text-3); font-size: 14px; }
+.rundgang-nav span { margin-right: 16px; }
+.rundgang-nav button { width: 44px; height: 44px; margin-left: 8px; border-radius: 50%; border: 1px solid var(--linie); background: var(--weiss); color: var(--blau); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+.rundgang-nav button:hover { background: var(--blau); border-color: var(--blau); color: #fff; }
+.rundgang-nav svg { width: 18px; height: 18px; }
 .rundgang-buehne { overflow-x: auto; -webkit-overflow-scrolling: touch; -ms-scroll-snap-type: x mandatory; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: clamp(72px, 9vw, 128px); }
 .rundgang-buehne::-webkit-scrollbar { display: none; }
 .rundgang-spur { display: flex; align-items: flex-start; padding: 0 var(--rand); width: -webkit-max-content; width: max-content; }
 @media (min-width: 1240px) { .rundgang-spur { padding-left: calc((100vw - var(--breite)) / 2 + var(--rand)); } }
 .rundgang figure { flex: none; width: clamp(260px, 34vw, 480px); margin: 0 20px 0 0; scroll-snap-align: start; }
-.rundgang figure:nth-child(even) { margin-top: 64px; }
+.rundgang figure:nth-child(even) { margin-top: 48px; }
 .rundgang figure:nth-child(3n) { width: clamp(240px, 26vw, 380px); }
 .rundgang .rahmen { padding-top: 125%; }
 .rundgang figure:nth-child(even) .rahmen { padding-top: 100%; }
 .rundgang figcaption { margin-top: 14px; font-size: 15px; color: var(--text-2); }
 .rundgang figcaption b { display: block; font: 500 19px/1.3 var(--serif); color: var(--tinte); }
 .rundgang .ende { flex: none; width: 1px; }
-.rundgang.fixiert .rundgang-buehne { overflow: visible; scroll-snap-type: none; padding-bottom: 0; }
-.rundgang.fixiert .rundgang-halter { position: -webkit-sticky; position: sticky; top: 76px; overflow: hidden; padding-bottom: 48px; }
-.rundgang.fixiert .rundgang-spur { will-change: transform; }
-.rundgang-zaehler { display: none; height: 2px; background: var(--linie); margin-top: 22px; position: relative; overflow: hidden; }
-.rundgang-zaehler i { position: absolute; top: 0; left: 0; bottom: 0; width: 100%; background: var(--ziegel); transform: scaleX(0); transform-origin: 0 50%; }
-.rundgang.fixiert .rundgang-zaehler { display: block; }
-@media (max-width: 640px) { .rundgang-kopf { display: block; } .rundgang-kopf p { margin: 8px 0 0; } }
+@media (max-width: 640px) { .rundgang-kopf { display: block; } .rundgang-nav { margin: 12px 0 0; } .rundgang-nav button { display: none; } }
 
 /* Spruch (Wölfin) */
 .spruch { position: relative; background: var(--blau-tief); color: #fff; overflow: hidden; }
@@ -261,9 +234,6 @@ a { color: inherit; }
 .spruch .ueber { color: var(--ziegel-hell); }
 .spruch blockquote { margin: 0; font: italic 400 clamp(36px, 4.4vw, 64px)/1.1 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
 .spruch blockquote .anf { color: var(--ziegel-hell); }
-.spruch .wort { transition: opacity .4s ease; }
-.spruch.woerter .wort { opacity: .25; }
-.spruch.woerter .wort.an { opacity: 1; }
 .spruch p { margin: 32px 0 0; color: rgba(255,255,255,0.74); max-width: 30em; }
 .spruch .bildnachweis { position: absolute; right: 14px; bottom: 12px; z-index: 1; font-size: 11.5px; color: rgba(255,255,255,0.8); }
 @media (max-width: 860px) { .spruch .raster { display: block; min-height: 0; } .spruch .bild { height: 0; padding-top: 75%; } .spruch .bild::after { background: linear-gradient(180deg, rgba(16,40,75,0) 60%, rgba(16,40,75,0.6)); } }
@@ -271,20 +241,16 @@ a { color: inherit; }
 /* Chronik */
 .chronik { position: relative; list-style: none; margin: 0 auto; padding: 0; max-width: 980px; }
 .chronik::before { content: ''; position: absolute; top: 8px; bottom: 8px; left: 50%; width: 1px; background: var(--linie); }
-.chronik-linie { position: absolute; top: 8px; bottom: 8px; left: 50%; width: 1px; background: var(--ziegel); transform-origin: 50% 0; }
-.bewegung .chronik-linie { transform: scaleY(0); }
 .chronik li { position: relative; display: flex; justify-content: flex-end; padding: 0 0 clamp(36px, 5vw, 56px); }
 .chronik li:nth-child(even) { justify-content: flex-start; }
 .chronik .eintrag { width: 50%; padding: 0 0 0 clamp(28px, 5vw, 64px); }
 .chronik li:nth-child(even) .eintrag { padding: 0 clamp(28px, 5vw, 64px) 0 0; text-align: right; }
 .chronik li::before { content: ''; position: absolute; top: 12px; left: 50%; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; background: var(--ziegel); border: 1.5px solid var(--ziegel); z-index: 1; transition: background .5s; }
-.bewegung .chronik li::before { background: var(--papier); }
-.bewegung .chronik li.da::before { background: var(--ziegel); }
 .chronik .jahr { display: block; font: 400 clamp(34px, 3.6vw, 48px)/1 var(--serif); color: var(--blau); letter-spacing: -.01em; }
 .chronik h3 { margin: 10px 0 6px; font: 600 17px/1.35 var(--sans); }
 .chronik p { margin: 0; color: var(--text-2); font-size: 16px; }
 @media (max-width: 720px) {
-  .chronik::before, .chronik-linie { left: 6px; }
+  .chronik::before { left: 6px; }
   .chronik li, .chronik li:nth-child(even) { justify-content: flex-start; }
   .chronik li::before { left: 6px; }
   .chronik .eintrag, .chronik li:nth-child(even) .eintrag { width: 100%; padding: 0 0 0 36px; text-align: left; }
@@ -295,7 +261,7 @@ a { color: inherit; }
 .foerder > * { flex: 1 1 calc(33.333% - 24px); margin: 0 12px 24px; }
 .karte { display: flex; flex-direction: column; background: var(--weiss); color: inherit; }
 .karte .rahmen { padding-top: 78%; }
-.karte:hover .rahmen img { transform: scale(1.05); }
+.karte:hover .rahmen img { transform: scale(1.03); }
 .karte .rahmen::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ziegel); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--sanft); }
 .karte:hover .rahmen::after { transform: scaleX(1); }
 .karte .inhalt { padding: 22px 2px 0; }
@@ -463,26 +429,21 @@ a { color: inherit; }
 .toast { position: fixed; left: 50%; bottom: 84px; z-index: 80; transform: translate(-50%, 16px); opacity: 0; padding: 12px 18px; background: var(--tinte); color: #fff; font-size: 14px; border-radius: 4px; transition: opacity .3s, transform .4s var(--sanft); pointer-events: none; }
 .toast.zeigen { opacity: 1; transform: translate(-50%, 0); }
 
-/* ——— Bewegung (nur mit .bewegung) ——— */
-.bewegung .auf { opacity: 0; transform: translateY(28px); transition: opacity 1s var(--sanft), transform 1.1s var(--sanft); }
+/* ——— Bewegung (nur mit .bewegung) ———
+   Bewusst sparsam: Die Überschrift baut sich beim Laden einmal auf, das Titelbild blendet weich ein,
+   Inhalte erscheinen beim Scrollen mit einem kurzen, ruhigen Einblenden. Sonst nur Hover-Rückmeldungen. */
+.bewegung .auf { opacity: 0; transform: translateY(14px); transition: opacity .9s ease, transform .9s var(--sanft); }
 .bewegung .auf.da { opacity: 1; transform: none; }
-.bewegung .vorhang { -webkit-clip-path: inset(0 0 100% 0); clip-path: inset(0 0 100% 0); transition: -webkit-clip-path 1.4s var(--sanft), clip-path 1.4s var(--sanft); }
-.bewegung .vorhang.da { -webkit-clip-path: inset(0 0 0 0); clip-path: inset(0 0 0 0); }
-.bewegung .vorhang img { transform: scale(1.12); transition: transform 2.2s var(--sanft); }
-.bewegung .vorhang.da img { transform: scale(1); }
-.bewegung .held .zeile > span { transform: translateY(105%); transition: transform 1.1s var(--sanft); }
+.bewegung .held .zeile > span { transform: translateY(105%); transition: transform 1s var(--sanft); }
 .bewegung .held.da .zeile > span { transform: none; }
-.bewegung .held.da .zeile:nth-child(2) > span { transition-delay: .08s; }
-.bewegung .held.da .zeile:nth-child(3) > span { transition-delay: .16s; }
-.bewegung .held .nach { opacity: 0; transform: translateY(16px); transition: opacity 1s var(--sanft) .45s, transform 1s var(--sanft) .45s; }
-.bewegung .held.da .nach { opacity: 1; transform: none; }
-.bewegung .held .bogen-bild { -webkit-clip-path: inset(100% 0 0 0); clip-path: inset(100% 0 0 0); transition: -webkit-clip-path 1.6s var(--sanft) .1s, clip-path 1.6s var(--sanft) .1s; }
-.bewegung .held.da .bogen-bild { -webkit-clip-path: inset(0 0 0 0); clip-path: inset(0 0 0 0); }
-.bewegung .held .bogen-rahmen { opacity: 0; transform: translate(-22px, -22px); transition: opacity 1.2s ease .9s, transform 1.4s var(--sanft) .9s; }
-.bewegung .held.da .bogen-rahmen { opacity: .55; transform: none; }
-.bewegung .held .siegelring { opacity: 0; transform: scale(.6); transition: opacity .8s ease 1.2s, transform 1s var(--sanft) 1.2s; }
-.bewegung .held.da .siegelring { opacity: 1; transform: none; }
-.bewegung [data-parallax] { will-change: transform; }
+.bewegung .held.da .zeile:nth-child(2) > span { transition-delay: .07s; }
+.bewegung .held.da .zeile:nth-child(3) > span { transition-delay: .14s; }
+.bewegung .held .nach { opacity: 0; transition: opacity 1s ease .4s; }
+.bewegung .held.da .nach { opacity: 1; }
+.bewegung .held .bogen-bild { opacity: 0; transition: opacity 1.4s ease .15s; }
+.bewegung .held.da .bogen-bild { opacity: 1; }
+.bewegung .held .bogen-rahmen { opacity: 0; transition: opacity 1.4s ease .6s; }
+.bewegung .held.da .bogen-rahmen { opacity: .55; }
 
 /* Satzungs- und Impressumsseite */
 .satzung-kopf { padding: clamp(56px, 7vw, 104px) 0 clamp(40px, 5vw, 64px); background: var(--papier); border-bottom: 1px solid var(--linie); }
@@ -525,5 +486,5 @@ a { color: inherit; }
 }
 
 @media print {
-  .kopf, .entwurf, .fortschritt, .toc, .fuss, .hoch, .satzung-kopf .knoepfe, .laufband { display: none !important; }
+  .kopf, .entwurf, .toc, .fuss, .hoch, .satzung-kopf .knoepfe { display: none !important; }
 }
