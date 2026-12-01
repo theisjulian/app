@@ -14,10 +14,10 @@
       { name: 'Unterarmstütz', sets: 3, secs: 30, note: 'Bauch anspannen und nach innen ziehen, Rücken leicht gerundet.' },
       { name: 'Ein Bein halten (Rückenlage)', sets: 3, reps: 12, note: 'Lendenwirbelsäule bleibt auf der Matte, Bewegung ruhig.' },
       { name: 'Dynamische 4 (Vierfüßler)', sets: 3, reps: 8, note: 'Langsam und kontrolliert, ohne Schwung.' },
-      { name: 'Kinn-Einzug (Chin Tuck) im Stand an der Wand', sets: 2, reps: 10, note: 'Doppelkinn machen, je 5 Sekunden halten. Vorschlag: 2 × 10.', own: true },
-      { name: 'Katze-Kuh (Cat-Camel)', sets: 1, reps: 10, note: 'Langsam im eigenen Rhythmus. Vorschlag: 1 × 10.', own: true },
+      { name: 'Kinn-Einzug (Chin Tuck) im Stand an der Wand', sets: 1, reps: 10, note: 'Doppelkinn machen, Kinn waagerecht nach hinten, je 10 Sekunden halten. 10 × 10 s (Training der tiefen Nackenbeuger nach Jull).', own: true },
+      { name: 'Katze-Kuh (Cat-Camel)', sets: 1, reps: 8, note: 'Langsam im Atemrhythmus, 5–8 Durchgänge reichen zum Einstimmen (McGill). Nicht in den Schmerz.', own: true },
       { name: 'Handgelenk-Dehnung (Beuger und Strecker)', sets: 2, secs: 30, note: 'Je Seite und Richtung etwa 30 Sekunden. Vorschlag: 2 × 30 s.', own: true },
-      { name: 'Flexbar-Übungen (Unterarm)', sets: 2, reps: 15, note: 'Verdrehen, Biegen und Drücken des Flexbar wie gezeigt. Vorschlag: 2 × 15.', own: true }
+      { name: 'Flexbar-Übungen (Unterarm)', sets: 3, reps: 15, note: 'Auswringen und langsam (3–4 s) zurückgeben lassen, 3 × 15, täglich möglich (Tyler u. a. 2010, Tennisellenbogen).', own: true }
     ]
   };
   /* Übungen, die im Katalog fehlen, legt forza beim Einrichten als deine eigenen an */
@@ -109,6 +109,43 @@
     const rows = []; ses.data.forEach((se, i) => { for (let n = 1; n <= list[i].it.sets; n++) rows.push({ session_exercise_id: se.id, set_no: n }); });
     const sr = await F.sb.from('sets').insert(rows); if (sr.error) throw sr.error;
   };
+  /* ---------- Spontan: einmal starten mit gewählter Dauer ----------
+     Bei chronischen Rückenbeschwerden zählt die Summe über die Wochen mehr als die einzelne Einheit (Hayden u. a. 2005/2021,
+     Cochrane): kurze, häufige Einheiten sind wirksam. Reihenfolge: erst Mobilisation zum Einstimmen (McGill: Katze-Kuh vor
+     Stabilisation), dann, was am längsten nicht dran war. Kurze Dauer = weniger Sätze, nicht hastiger. */
+  const secPerSet = (it) => { const ex = exOf(it) || {}, side = ex.content && ex.content.perSide ? 2 : 1;
+    if (it.secs) return it.secs * side; const hold = /(\d+)\s*s(ek|ekunden)?\b.*halt|halt\w*\s*(\d+)\s*s/i.exec(it.note || ''); return (it.reps || 10) * (hold ? Math.max(4, +(hold[1] || hold[3])) : 4) * side; };
+  const itemMin = (it, sets, rest) => (sets * secPerSet(it) + Math.max(0, sets - 1) * rest + 20) / 60;
+  F.therapyBuild = (p, min) => {
+    const ld = lastDone(), rest = p.rest || 30;
+    const all = p.items.map((it, i) => ({ it, ex: exOf(it), i })).filter((x) => x.ex)
+      .sort((a, b) => ((b.ex.dosage_profile === 'M' && b.ex.pattern !== 'dehnung_oberkoerper') - (a.ex.dosage_profile === 'M' && a.ex.pattern !== 'dehnung_oberkoerper')) || ((ld[a.ex.id] || '') < (ld[b.ex.id] || '') ? -1 : (ld[a.ex.id] || '') > (ld[b.ex.id] || '') ? 1 : a.i - b.i));
+    if (!min) return all.map((x) => Object.assign(x, { sets: x.it.sets }));
+    const out = []; let used = 0; const base = min <= 5 ? 1 : 2;
+    for (const x of all) { const s = Math.min(base, x.it.sets), m = itemMin(x.it, s, rest); if (used + m > min + 0.5) continue; out.push(Object.assign(x, { sets: s })); used += m; }
+    // Zeit übrig: Sätze bis zur Plan-Vorgabe auffüllen
+    for (let grew = true; grew;) { grew = false; for (const x of out) { if (x.sets >= x.it.sets) continue; const add = (secPerSet(x.it) + rest) / 60; if (used + add <= min) { x.sets++; used += add; grew = true; } } }
+    return out.sort((a, b) => all.indexOf(a) - all.indexOf(b));
+  };
+  const buildMin = (l, p) => Math.max(1, Math.round(l.reduce((t, x) => t + itemMin(x.it, x.sets, p.rest || 30), 0)));
+  F.acts.therQuick = (t) => { F.ui.thq = (t && t.dataset && t.dataset.min !== undefined) ? +t.dataset.min : (F.ui.thq ?? 10); const p = F.therapy(); if (!p) return;
+    const l = F.therapyBuild(p, F.ui.thq), open = F.openSession();
+    F.modal(`<div class="h2">${esc(p.name)} · jetzt</div><div class="small mute" style="margin-bottom:10px">Einmalig, unabhängig von den Plantagen. Kurze Einheiten zählen: Für den Rücken wirkt vor allem die Regelmäßigkeit.</div>
+      <div class="row wrap gap" style="margin-bottom:12px">${[[5, '5 min'], [10, '10 min'], [15, '15 min'], [20, '20 min'], [0, 'Alle']].map(([m, l2]) => `<button class="chip ${F.ui.thq === m ? 'on' : ''}" data-act="therQuick" data-min="${m}">${l2}</button>`).join('')}</div>
+      <div class="list">${l.map((x) => `<div class="it"><div class="grow"><b>${esc(x.it.name)}</b><div class="small mute">${x.sets} × ${x.it.secs ? x.it.secs + ' s' : x.it.reps}${(x.ex.content || {}).perSide ? ' je Seite' : ''}</div></div></div>`).join('')}</div>
+      <div class="small mute" style="margin:10px 0">${l.length} Übungen · ca. ${buildMin(l, p)} min · ${p.rest || 30} s Pause${F.ui.thq && F.ui.thq <= 5 ? ' · je 1 Satz, zuerst Mobilisation' : ''}</div>
+      <button class="btn pri block" data-act="therQuickGo">${open ? 'An laufendes Training anhängen' : 'Starten'}</button>`);
+  };
+  F.acts.therQuickGo = async () => {
+    const p = F.therapy(), l = F.therapyBuild(p, F.ui.thq || 0); if (!l.length) return; const open = F.openSession();
+    const sess = open || await F.insert('sessions', { session_date: F.today(), kind: 'sonstiges', title: p.name, status: 'geplant', source: 'manuell', planned_minutes: buildMin(l, p), equipment_profile_id: F.items().id, rule_version: E.RULE_VERSION, started_at: new Date().toISOString() });
+    const at = open ? open.session_exercises.length : 0;
+    const ses = await F.sb.from('session_exercises').insert(l.map((x, i) => ({ session_id: sess.id, exercise_id: x.ex.id, position: at + i, planned_sets: x.sets, planned_reps: x.it.secs ? x.it.secs + ' s' : String(x.it.reps), why: 'Therapieplan: ' + (x.it.note || '') }))).select();
+    if (ses.error) throw ses.error;
+    const rows = []; ses.data.forEach((se, i) => { for (let k = 1; k <= l[i].sets; k++) rows.push({ session_exercise_id: se.id, set_no: k }); });
+    const sr = await F.sb.from('sets').insert(rows); if (sr.error) throw sr.error;
+    F.closeModal(); F.ui.tr.ei = at; if (!open) F.ui.tr.skip = []; await F.load(); F.go('training'); window.scrollTo(0, 0);
+  };
   F.acts.therapyStart = async () => {
     const p = F.therapy(); if (!p) return;
     const open = F.openSession(); if (open) return F.acts.therapyAppend();
@@ -127,15 +164,16 @@
 
   /* ---------- Karte auf „Heute“ ---------- */
   F.therapyCard = () => {
+    if (F.sickSevere && F.sickSevere()) return ''; // mit Fieber nichts anbieten
     // Noch kein Plan: einmal deutlich anbieten (lässt sich ausblenden)
     if (!F.therapy() && !F.ls.get('ther-hint-off', false)) return `<div class="card ther-card"><div class="eyebrow">Therapieplan</div><b>Übungen aus Physio oder Orthopädie</b><div class="small mute" style="margin:4px 0 12px">Einmal einrichten, dann streut forza sie im Wechsel in dein Training ein: Dehnen vorher, Kräftigen am Ende.</div><div class="row gap"><button class="btn pri grow" data-act="nav" data-r="mehr/therapie">Einrichten</button><button class="btn ghost" data-act="therapyHintOff">Später</button></div></div>`;
     const t = F.therapyToday(); if (!t) return '';
     if (t.p.mode === 'einstreuen') { if (t.running) return ''; const pk = F.therapyPick(t.p), pre = pk.filter((x) => atStart(t.p, x)), post = pk.filter((x) => !atStart(t.p, x));
-      return `<div class="ther-line small mute"><span><b>Therapieplan im Training:</b> ${[pre.length ? 'vorher ' + pre.map((x) => esc(x.it.name.replace(/ \(.*\)$/, ''))).join(', ') : '', post.length ? (t.p.pos === 'supersatz' ? 'in den Pausen ' : 'danach ') + post.map((x) => esc(x.it.name.replace(/ \(.*\)$/, ''))).join(', ') : ''].filter(Boolean).join(' · ')}</span><button class="lnk" data-act="nav" data-r="mehr/therapie">Plan</button></div>`; }
+      return `<div class="ther-line small mute"><span><b>Therapieplan im Training:</b> ${[pre.length ? 'vorher ' + pre.map((x) => esc(x.it.name.replace(/ \(.*\)$/, ''))).join(', ') : '', post.length ? (t.p.pos === 'supersatz' ? 'in den Pausen ' : 'danach ') + post.map((x) => esc(x.it.name.replace(/ \(.*\)$/, ''))).join(', ') : ''].filter(Boolean).join(' · ')}</span><span class="row gap"><button class="lnk" data-act="therQuick">Jetzt einmal</button><button class="lnk" data-act="nav" data-r="mehr/therapie">Plan</button></span></div>`; }
     const w = weekCount(), dots = `<span class="ther-dots" aria-label="${w.n} von ${w.of} diese Woche">${Array.from({ length: w.of }, (_, i) => `<i class="${i < w.n ? 'on' : ''}"></i>`).join('')}</span>`;
     if (t.running) return ''; // läuft gerade: die Karte „Läuft gerade“ reicht
     if (t.done) return `<div class="card ther-card done"><div class="row between"><div><div class="eyebrow">Therapieplan</div><b>Heute erledigt</b></div>${dots}</div></div>`;
-    if (!t.due) return `<div class="ther-line small mute"><span>Therapieplan: nächstes Mal ${nextDay(t.p)}</span>${dots}</div>`;
+    if (!t.due) return `<div class="ther-line small mute"><span>Therapieplan: nächstes Mal ${nextDay(t.p)} · <button class="lnk" data-act="therQuick">jetzt einmal</button></span>${dots}</div>`;
     return `<div class="card ther-card"><div class="row between" style="align-items:flex-start"><div><div class="eyebrow">Heute dran</div><b>${esc(t.p.name)}</b><div class="small mute">${t.p.items.length} Übungen · ca. ${mins(t.p)} min · Pause ${t.p.rest || 30} s</div></div>${dots}</div>
       <div class="row gap" style="margin-top:12px"><button class="btn pri grow" data-act="therapyStart">${F.openSession() ? 'An Training anhängen' : 'Starten'}</button><button class="btn ghost" data-act="nav" data-r="mehr/therapie">Plan</button></div></div>`;
   };
@@ -161,7 +199,7 @@
       <div class="card"><div class="eyebrow" style="margin-bottom:6px">Übungen</div>${p.items.map((it, i) => { const ex = exOf(it); return `<div class="ther-it"><div class="grow"><b>${esc(it.name)}</b>${it.note ? `<div class="small mute">${esc(it.note)}</div>` : ''}${ex ? `<button class="lnk small" data-act="help" data-id="${ex.id}">Anleitung</button>` : '<div class="small" style="color:var(--warn)">Übung fehlt im Katalog</div>'}</div>
         <div class="ther-dose"><div class="mini"><button data-act="therapyDose" data-i="${i}" data-k="sets" data-d="-1" aria-label="weniger Sätze">−</button><span>${it.sets}×</span><button data-act="therapyDose" data-i="${i}" data-k="sets" data-d="1" aria-label="mehr Sätze">+</button></div>
         <div class="mini"><button data-act="therapyDose" data-i="${i}" data-k="${it.secs ? 'secs' : 'reps'}" data-d="-1" aria-label="weniger">−</button><span>${it.secs ? it.secs + ' s' : it.reps}</span><button data-act="therapyDose" data-i="${i}" data-k="${it.secs ? 'secs' : 'reps'}" data-d="1" aria-label="mehr">+</button></div></div></div>`; }).join('')}</div>
-      <button class="btn ${p.mode === 'einstreuen' ? '' : 'pri'} block" data-act="therapyStart">${p.mode === 'einstreuen' ? 'Alle Übungen jetzt als eigene Einheit' : 'Jetzt starten'}</button>
+      <button class="btn pri block" data-act="therQuick">Jetzt einmal machen · 5–20 min</button>
       <div class="small mute" style="margin-top:10px">Bei Schmerzen die Übung abbrechen und mit deiner Therapeutin oder deinem Arzt besprechen. forza ersetzt keine ärztliche Beratung.</div>`;
   };
   const edit = async (fn) => { const p = F.therapy(); fn(p); await savePlan(p); F.render(); };

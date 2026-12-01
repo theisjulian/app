@@ -46,6 +46,8 @@
     out.push({ k: 'ballast', t: '30 g Ballaststoffe, 5 Portionen Obst und Gemüse', b: 'Das senkt das Risiko für Herz-Kreislauf-Erkrankungen und Darmkrebs und macht länger satt, hilft also auch beim Fettabbau. Konkret: Vollkorn statt Weißmehl, Hülsenfrüchte, zu jeder Mahlzeit Gemüse oder Obst.', q: 'DGE 2024 (lebensmittelbezogene Empfehlungen); Reynolds u. a. 2019 (Lancet)' });
     out.push({ k: 'fisch', t: '1–2-mal pro Woche Fisch, davon einmal fett (Lachs, Hering, Makrele)', b: 'Liefert Omega-3-Fettsäuren und Jod. Fleisch eher in Maßen: Die DGE nennt höchstens etwa 300 g Fleisch und Wurst pro Woche.', q: 'DGE 2024' });
     if (n.rideH > 0.5) out.push({ k: 'rad', t: 'Längere Radtouren: Kohlenhydrate unterwegs', b: `Bei Fahrten über etwa 90 Minuten 30–60 g Kohlenhydrate pro Stunde (Banane, Riegel, Getränk). Danach Kohlenhydrate plus 20–30 g Eiweiß. In den letzten 4 Wochen warst du rund ${F.fmt(Math.round(n.rideH))} Stunden unterwegs.`, q: 'ACSM/AND/DC Positionspapier 2016' });
+    out.push({ k: 'trinken', t: `Trinken: etwa ${F.fmt(Math.round(n.kg * 0.03 * 10) / 10)} l am Tag, beim Sport mehr`, b: 'Gut 2 Liter aus Getränken (der Rest kommt übers Essen), dazu etwa 0,5 l pro Trainingsstunde. Guter Anzeiger: hellgelber Urin. Schon 2 % Flüssigkeitsverlust senken die Ausdauerleistung messbar. In der Schule: Flasche sichtbar auf den Tisch.', q: 'EFSA 2010 (Wasser-Referenzwerte); ACSM/AND/DC 2016' });
+    out.push({ k: 'koffein', t: 'Optional: Kaffee 30–60 min vor dem Training', b: `Etwa 3 mg Koffein je kg (bei dir ≈ ${Math.round(n.kg * 3 / 10) * 10} mg, also 2–3 Tassen Kaffee) verbessern Kraft und Ausdauer leicht. Nicht in den 6 Stunden vor dem Schlafen: Koffein verkürzt den Schlaf, auch wenn man es nicht merkt.`, q: 'Guest u. a. 2021 (ISSN-Positionspapier Koffein); Drake u. a. 2013 (J Clin Sleep Med)' });
     out.push({ k: 'kreatin', t: 'Optional: Kreatin-Monohydrat, 3–5 g täglich', b: 'Das am besten belegte Nahrungsergänzungsmittel für Kraft und Muskelmasse, für Gesunde sicher. Täglich zu irgendeiner Mahlzeit, keine Ladephase nötig. Anfangs etwas Wasser im Muskel (+0,5–1 kg).', q: 'Kreider u. a. 2017 (ISSN-Positionspapier)' });
     const m = new Date().getMonth(); if (m >= 9 || m <= 2) out.push({ k: 'vitd', t: 'Winter: an Vitamin D denken', b: 'Von Oktober bis März bildet die Haut in Deutschland kaum Vitamin D. Die DGE nennt 20 µg (800 IE) täglich, wenn die eigene Bildung fehlt. Sinnvoll: Wert beim Hausarzt bestimmen lassen, statt hoch zu dosieren.', q: 'DGE (Referenzwert Vitamin D, 2012)' });
     out.push({ k: 'schlaf', t: '7–9 Stunden Schlaf', b: 'Bei Schlafmangel geht in einem Kaloriendefizit deutlich mehr Muskel- statt Fettmasse verloren. Für Recomposition ist Schlaf so wichtig wie Eiweiß.', q: 'Nedeltcheva u. a. 2010 (Ann Intern Med)' });
@@ -163,12 +165,61 @@
       ${tip ? `<button class="fd-tipl" data-act="nav" data-r="mehr/ernaehrung"><span class="eyebrow">Ernährung</span><b>${esc(tip.t)}</b></button>` : ''}</div>`;
   };
 
-  /* ---------- Einstiege in den Einstellungen ---------- */
-  const baseMehr = F.views.mehr;
-  F.views.mehr = (args) => { const h = baseMehr(args); if (args && args[0]) return h; const s = F.alcStats(), n = F.foodNeeds();
+  /* ---------- Krank: „Hals-Check“ und Wiedereinstieg ----------
+     Nur Symptome oberhalb des Halses, kein Fieber: leichte bis moderate Bewegung ist meist in Ordnung (Expertenkonsens „neck check“,
+     Eichner 1993; moderates Training veränderte Dauer und Schwere einer Rhinovirus-Erkältung nicht, Weidner u. a. 1998).
+     Fieber oder Beschwerden unterhalb des Halses: kein Training (Myokarditis-Risiko; IOC-Konsens Schwellnus u. a. 2016).
+     Wiedereinstieg erst nach mindestens 24 h ohne Fieber, die ersten Einheiten reduziert (forza: R17, 2 Einheiten). */
+  F.sickSevere = () => { const a = sickNow(); return !!(a && a.mode === 'schwer'); };
+  const sickNow = () => F.S.absences.find((a) => a.kind === 'krank' && a.from_date <= F.today() && a.to_date >= F.today()) || null;
+  const SICK = {
+    leicht: { t: 'Leicht krank: nur oberhalb des Halses', l: ['Bewegung ist in Ordnung, wenn du dich danach fühlst: Therapieübungen, Mobilität, Spaziergang, lockeres Radeln.', 'Etwa halbe Intensität, kein hartes Krafttraining, keine Intervalle.', 'Wird es während oder nach der Bewegung schlechter: aufhören, Ruhetag.'] },
+    schwer: { t: 'Richtig krank: Fieber oder unterhalb des Halses', l: ['Kein Training, auch nichts „zum Durchschwitzen“: Belastung mit Fieber oder Infekt im ganzen Körper kann das Herz entzünden (Myokarditis).', 'Ruhe, viel trinken, schlafen. Eiweiß trotzdem weiter: Bei wenig Appetit hilft dein Shake.', 'Ärztlich abklären bei hohem oder mehr als 3 Tage anhaltendem Fieber, Atemnot oder starkem Krankheitsgefühl.'] }
+  };
+  const RETURN = ['Wieder einsteigen, wenn du mindestens 24 Stunden fieberfrei bist, ohne fiebersenkende Mittel.', 'Die ersten 2 Trainings plant forza automatisch leichter. Faustregel: etwa so viele lockere Tage wie Tage mit Fieber.', 'Warnzeichen beim Wiedereinstieg: Brustschmerz, Herzstolpern, ungewöhnliche Atemnot oder Schwindel. Dann sofort aufhören und ärztlich abklären.'];
+  const SRC = 'Quellen: Eichner 1993 (Hals-Check, Phys Sportsmed); Weidner u. a. 1998 (Med Sci Sports Exerc); Schwellnus u. a. 2016 (IOC-Konsens, Br J Sports Med); Hemilä & Chalker 2013 (Vitamin C, Cochrane).';
+  F.sickHero = () => {
+    const a = sickNow(); if (!a) return ''; const lv = a.mode === 'schwer' ? 'schwer' : a.mode === 'leicht' ? 'leicht' : null;
+    if (!lv) return `<div class="card sk"><b>Wie krank bist du?</b><div class="small mute" style="margin:4px 0 10px">Der „Hals-Check“ entscheidet, ob leichte Bewegung geht.</div>
+      <div class="list"><button class="it" data-act="sickLevel" data-v="leicht"><div class="grow"><b>Nur oberhalb des Halses</b><div class="small mute">Schnupfen, verstopfte Nase, Halskratzen, kein Fieber</div></div></button>
+      <button class="it" data-act="sickLevel" data-v="schwer"><div class="grow"><b>Fieber oder unterhalb des Halses</b><div class="small mute">Gliederschmerzen, Husten auf der Brust, Magen-Darm, Fieber</div></div></button></div></div>`;
+    const S = SICK[lv], th = F.therapy && F.therapy();
+    return `<div class="card sk ${lv}"><div class="eyebrow">${lv === 'leicht' ? 'Hals-Check: grün' : 'Hals-Check: rot'}</div><b>${S.t}</b><ul>${S.l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${lv === 'leicht' ? `<div class="row gap">${th ? '<button class="btn pri grow" data-act="therQuick" data-min="10">Therapie, 10 min ruhig</button>' : ''}<button class="btn grow" data-act="startMobility" data-k="sanft">Sanfte Mobilität</button></div>` : ''}
+      <div class="row gap" style="margin-top:10px"><button class="btn ghost grow" data-act="sickLevel" data-v="${lv === 'leicht' ? 'schwer' : 'leicht'}">${lv === 'leicht' ? 'Doch Fieber' : 'Nur Schnupfen'}</button><button class="btn ghost grow" data-act="sickDone">Wieder fit</button></div>
+      <details class="sk-more"><summary class="small">Wiedereinstieg und Quellen</summary><ul class="small">${RETURN.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><div class="small mute">${SRC}</div></details></div>`;
+  };
+  F.acts.sickLevel = async (t) => { const a = sickNow(); if (!a) return; a.mode = t.dataset.v; await F.save('absences', a.id, { mode: a.mode }); F.render(); };
+  F.acts.sickDone = async () => { const a = sickNow(); if (!a) return; const y = F.addDays(F.today(), -1);
+    if (a.from_date > y) { await F.del('absences', a.id); } else { a.to_date = y; await F.save('absences', a.id, { to_date: y }); }
+    await F.refresh(); F.toast('Schön, dass du wieder fit bist. Die nächsten 2 Trainings sind leichter.', 3800); };
+  // Infoseite in den Einstellungen
+  F.views.m_krank = () => bk + `<div class="h1" style="margin-bottom:6px">Krank: trainieren oder nicht?</div><div class="small mute" style="margin-bottom:12px">Kein Ersatz für ärztlichen Rat, aber die Studienlage in kurz.</div>
+    ${['leicht', 'schwer'].map((k) => `<div class="card sk ${k}"><b>${SICK[k].t}</b><ul>${SICK[k].l.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}
+    <div class="card"><b>Wiedereinstieg</b><ul>${RETURN.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="card"><b>Was beim Gesundwerden hilft</b><ul><li>Schlaf und Flüssigkeit. Bei Fieber zusätzlich etwa 0,5–1 l pro Grad über 37 °C.</li><li>Eiweiß und Energie nicht drastisch kürzen: Bei Kaloriendefizit plus Krankheit geht mehr Muskelmasse verloren.</li><li>Vitamin C regelmäßig verkürzt Erkältungen nur leicht (etwa 8 %) und verhindert sie nicht; hochdosiert erst bei Symptomen bringt nichts Sicheres.</li></ul></div>
+    ${sickNow() ? '' : '<button class="btn pri block" data-act="sickAsk" data-k="krank">Ich bin krank: eintragen</button>'}<div class="small mute" style="margin:10px 4px 20px">${SRC}</div>`;
+  /* ---------- Einstellungen: aufgeräumt in drei Gruppen (Training, Gesundheit, App) ----------
+     Ersetzt die zusammengestückelte Liste der einzelnen Module; Unterseiten bleiben unverändert. */
+  const prevMehr = F.views.mehr;
+  F.views.mehr = (args) => {
+    if (args && args[0]) return prevMehr(args);
+    const sp = F.activeSplit(), st = F.S.strava, s = F.alcStats(), n = F.foodNeeds(), th = F.therapy ? F.therapy() : null, P = F.S.profile || {};
     const arrow = F.icon.chev.replace('<svg', '<svg width="18" height="18" style="stroke:var(--mute);fill:none;stroke-width:2"');
-    const ico = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-    const rows = `<button class="it" data-act="nav" data-r="mehr/ernaehrung"><div class="ico">${ico('<path d="M12 21c-4 0-7-3-7-7 0-5 4-7 7-7s7 2 7 7c0 4-3 7-7 7z"/><path d="M12 7c0-2 1-4 3-4"/>')}</div><div class="grow"><b>Ernährung</b><div class="small mute">ca. ${r50(n.kcal).toLocaleString('de-DE')} kcal · ${r5(n.proteinLo)} g Eiweiß · Tipps mit Quellen</div></div>${arrow}</button>
-      <button class="it" data-act="nav" data-r="mehr/alkohol"><div class="ico">${ico('<path d="M8 3h8l-1 8a3 3 0 0 1-6 0z"/><path d="M12 14v7M9 21h6"/><path d="M4 4l16 16"/>')}</div><div class="grow"><b>Alkoholfreie Tage</b><div class="small mute">${s ? s.streak + ' Tage in Folge · ' + s.wkFree + '/' + s.wkN + ' diese Woche' : 'Zähler starten'}</div></div>${arrow}</button>`;
-    return h.replace(/(<button class="it" data-act="nav" data-r="mehr\/schwerpunkte">)/, rows + '$1'); };
+    const ic = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    const I = { food: ic('<path d="M12 21c-4 0-7-3-7-7 0-5 4-7 7-7s7 2 7 7c0 4-3 7-7 7z"/><path d="M12 7c0-2 1-4 3-4"/>'), alc: ic('<path d="M8 3h8l-1 8a3 3 0 0 1-6 0z"/><path d="M12 14v7M9 21h6"/><path d="M4 4l16 16"/>'),
+      ther: ic('<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M8 12h2l1-2 2 4 1-2h2"/>'), paint: ic('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>'),
+      save: ic('<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>'), rules: ic('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>') };
+    const row = (r, i, t, sub) => `<button class="it" data-act="nav" data-r="${r}"><div class="ico">${i}</div><div class="grow"><b>${t}</b><div class="small mute">${sub}</div></div>${arrow}</button>`;
+    const grp = (t, rows) => `<div class="eyebrow st-g">${t}</div><div class="card list">${rows.join('')}</div>`;
+    const goals = (P.goals || []).join(' · ');
+    return `<div class="h1" style="margin-bottom:14px">Einstellungen</div>
+      <button class="card st-me" data-act="nav" data-r="mehr/profil"><div class="st-av">${esc(((P.display_name || 'Du')[0] || 'D').toUpperCase())}</div><div class="grow"><b>${esc(P.display_name || 'Profil')}</b><div class="small mute">${F.fmt(F.weightNow())} kg${P.height_cm ? ' · ' + Math.round(P.height_cm) + ' cm' : ''}${goals ? ' · ' + esc(goals) : ''}</div></div>${arrow}</button>
+      ${grp('Training', [row('mehr/split', F.icon.kalender, 'Plan & Split', esc(sp ? sp.name : 'Noch kein Split gewählt')), row('mehr/schwerpunkte', F.icon.fortschritt, 'Schwerpunkte', 'Was dir gerade wichtig ist'),
+        row('mehr/therapie', I.ther, 'Therapieplan', th ? esc(th.name) + ' · auch spontan startbar' : 'Übungen aus Physio oder Orthopädie'), row('mehr/geraete', F.icon.dumb, 'Geräte & Orte', F.S.equipment.map((p) => esc(p.name)).join(' · ')), row('katalog', F.icon.note, 'Übungskatalog', F.S.exercises.filter((e) => e.active).length + ' Übungen')])}
+      ${grp('Gesundheit', [row('mehr/ernaehrung', I.food, 'Ernährung', `ca. ${r50(n.kcal).toLocaleString('de-DE')} kcal · ${r5(n.proteinLo)} g Eiweiß · Snacks`), row('mehr/alkohol', I.alc, 'Alkoholfreie Tage', s ? s.streak + ' Tage in Folge · ' + s.wkFree + '/' + s.wkN + ' diese Woche' : 'Zähler starten'),
+        row('mehr/krank', ic('<path d="M10 3h4v4h4v4h-4v4h-4v-4H6V7h4z"/>'), 'Krank: was tun?', sickNow() ? 'Gerade krank eingetragen' : 'Hals-Check und Wiedereinstieg'), row('mehr/strava', F.icon.bike, 'Aktivitäten (Strava)', st && st.linked ? 'verbunden' : 'nicht verbunden')])}
+      ${grp('App', [row('mehr/darstellung', I.paint, 'Darstellung', 'Farbe, Modus, Schrift, Startseite'), row('mehr/sicherung', I.save, 'Sicherung & Export', 'Deine Daten gehören dir'), row('mehr/regeln', I.rules, 'Erweitert: Regeln', 'Reserve, Pausen, Lastschritte'), row('mehr/ueber', F.icon.info, 'Über diese App', 'theis')])}
+      <button class="btn ghost block" style="margin-top:6px" data-act="logout">Abmelden</button>`;
+  };
 })();

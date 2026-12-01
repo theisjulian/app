@@ -330,7 +330,7 @@
       if (!keepWhy) hero.querySelectorAll('.small.mute').forEach((e) => { if (/Warum/.test(e.textContent)) e.remove(); });
     };
     const weekCard = cols[0] && cols[0].children[0], actCard = cols[0] && cols[0].children[1], barCard = cols[1] && cols[1].children[0];
-    if (v === 'fokus') { fold(false); if (hero) hero.classList.add('hero-focus'); if (grid) grid.remove(); const w = weekCard; if (w && hero) { w.classList.add('strip'); hero.after(w); } }
+    if (v === 'fokus') { fold(false); if (hero) hero.classList.add('hero-focus'); if (grid) grid.remove(); const w = weekCard; if (w && hero) { w.classList.add('strip'); const nx = hero.nextElementSibling; (nx && nx.classList.contains('sk') ? nx : hero).after(w); } }
     if (v === 'woche') {
       fold(true); const st = stats('woche'); if (grid) grid.remove();
       const ov = document.createElement('div'); ov.innerHTML = F.weekOverview();
@@ -413,7 +413,8 @@
     const others = new Set(((F.activeSplit() && F.activeSplit().days) || []).filter((d) => d !== day).flatMap((d) => d.focus || []));
     const freq = F.exFreq(90), W = { schwerpunkt: 1.5, normal: 1, erhalt: 0.5 };
     const back = goals.includes('Rücken und Schulter'), ride = goals.includes('Radfahren unterstützen'), hyp = goals.includes('Muskelaufbau');
-    const out = addCand().filter((e) => e.dosage_profile !== 'M' && !pain.has(e.id)).map((e) => {
+    // Aufrechtes Rudern belastet die Schulter in Innenrotation unter dem Schulterdach: bei Ziel Rücken/Schulter nicht vorschlagen
+    const out = addCand().filter((e) => e.dosage_profile !== 'M' && !pain.has(e.id) && !(back && e.pattern === 'ziehen_vertikal')).map((e) => {
       let sc = 0; const why = [], m0 = e.muscles_primary[0];
       for (const m of e.muscles_primary.slice(0, 2)) {
         const have = (st.sets7[m] || 0) + (todaySets[m] || 0), pr = E.prioOf(F.S.priorities, m, today), def = Math.max(0, P.corridor_min - have);
