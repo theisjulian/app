@@ -659,3 +659,18 @@ html[data-theme=miami] .cd-fg{stroke:#ff3d8b}
 .fd-sn{align-items:flex-start!important}.fd-e{flex:none;font-weight:800;font-size:18px;color:var(--a);font-variant-numeric:tabular-nums}.fd-e small{font-size:11px;font-weight:600;margin-left:1px}
 .fd-warn{border-color:color-mix(in srgb,var(--warn,#f5a524) 55%,transparent)!important;background:color-mix(in srgb,var(--warn,#f5a524) 9%,var(--card))}
 .fd-warn ul{margin:8px 0;padding-left:18px;line-height:1.5}
+/* Einstellungen: Gruppen */
+.st-g{margin:18px 4px 8px}
+.st-me{display:flex;align-items:center;gap:14px;width:100%;text-align:left;color:var(--text)}
+.st-av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--grad,var(--a));color:#fff}
+/* Krank: Hals-Check */
+.sk ul{margin:8px 0 12px;padding-left:18px;line-height:1.5}.sk li{margin:3px 0}
+.sk.leicht{border-color:color-mix(in srgb,var(--ok,#34c759) 50%,transparent)!important}
+.sk.schwer{border-color:color-mix(in srgb,var(--bad,#ff453a) 50%,transparent)!important}
+.sk.leicht .eyebrow{color:var(--ok,#34c759)}.sk.schwer .eyebrow{color:var(--bad,#ff453a)}
+.sk-more{margin-top:10px}.sk-more summary{cursor:pointer;color:var(--mute)}
+/* „Rückgängig“-Hinweis unten statt über der oberen Leiste (dort sitzen Übersicht und Beenden) */
+.toast.act{top:auto;bottom:calc(var(--sb) + 98px);transform:translate(-50%,170%)}
+.toast.act.show{transform:translate(-50%,0)}
+html.kb .toast.act{bottom:12px}
+.fz-note{font-size:14px;line-height:1.4;color:var(--mute);margin:-4px 0 12px;padding:8px 12px;border-radius:12px;background:var(--card2)}
