@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Beitrittserklärung · Freunde des OvMG e.V.</title>
+<link rel="stylesheet" href="../assets/schriften/schriften.css">
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --blau: #1c3d6e; --ziegel: #9a4a26; --tinte: #15202f; --grau: #5a6474; --hell: #8a93a1; --linie: #c9ced6; --papier: #f6f4ef; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { width: 210mm; height: 297mm; overflow: hidden; }
+  body { width: 210mm; height: 297mm; position: relative; overflow: hidden; font: 400 9.6pt/1.45 'Inter', sans-serif; color: var(--tinte); -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+  .seite { position: absolute; inset: 0; padding: 15mm 18mm 0; overflow: hidden; }
+  .wasser { position: absolute; right: -16mm; bottom: 28mm; width: 118mm; opacity: .045; pointer-events: none; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 5.5mm; border-bottom: 0.6pt solid var(--ziegel); }
+  header img { height: 15.5mm; }
+  header address { font-style: normal; text-align: right; font-size: 8pt; line-height: 1.5; color: var(--grau); padding-top: 1mm; }
+  header address strong { color: var(--tinte); font-weight: 600; }
+
+  h1 { margin: 8.5mm 0 1.5mm; font: 500 27pt/1.1 'Source Serif 4', serif; letter-spacing: -0.01em; }
+  .intro { margin: 0 0 6.5mm; font: 400 11.5pt/1.5 'Source Serif 4', serif; color: var(--grau); max-width: 150mm; }
+  .intro em { color: var(--tinte); font-style: normal; }
+
+  h2 { display: flex; align-items: center; gap: 3mm; margin: 0 0 4.5mm; font: 500 7.6pt/1 'Jost', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--ziegel); }
+  h2 b { display: inline-grid; place-items: center; width: 5.2mm; height: 5.2mm; border-radius: 50%; border: 0.6pt solid var(--ziegel); font: 500 7.4pt/1 'Jost', sans-serif; letter-spacing: 0; }
+  h2::after { content: ''; flex: 1; height: 0.4pt; background: var(--linie); }
+  section { margin-bottom: 6mm; }
+
+  .raster { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4mm 6mm; }
+  .feld { display: flex; flex-direction: column; }
+  .feld label { font: 500 6.9pt/1 'Jost', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--hell); margin-bottom: 1.2mm; }
+  .feld .eingabe { height: 7.6mm; border-bottom: 0.7pt solid var(--tinte); }
+  .s1 { grid-column: span 1; } .s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s5 { grid-column: span 5; } .s6 { grid-column: span 6; }
+
+  .wahl { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .option { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4mm; padding: 3.6mm 5mm; border: 0.6pt solid var(--linie); border-radius: 1.2mm; }
+  .kasten { width: 5mm; height: 5mm; border: 0.8pt solid var(--tinte); border-radius: 0.6mm; }
+  .option strong { display: block; font-weight: 600; font-size: 9.8pt; }
+  .option span { color: var(--grau); font-size: 8.4pt; }
+  .betrag { font: 500 19pt/1 'Source Serif 4', serif; color: var(--blau); white-space: nowrap; }
+  .betrag small { font: 400 7.8pt 'Inter', sans-serif; color: var(--hell); }
+  .hinweis { margin: 3mm 0 0; font-size: 8.4pt; color: var(--grau); }
+
+  .unterschrift { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 10mm; margin-top: 2mm; }
+  .unterschrift .eingabe { height: 11mm; }
+
+  .datenschutz { display: flex; gap: 3mm; align-items: flex-start; margin: 1mm 0 0; padding: 3.6mm 4.4mm; background: var(--papier); border-radius: 1.2mm; font-size: 8pt; color: var(--grau); }
+  .datenschutz svg { width: 4mm; height: 4mm; flex: none; margin-top: 0.3mm; color: var(--blau); }
+
+  .abgabe { margin-top: 3.5mm; font-size: 8.4pt; color: var(--grau); }
+  .abgabe strong { color: var(--tinte); }
+
+  footer { position: absolute; left: 0; right: 0; bottom: 0; padding: 6mm 18mm 7mm; background: var(--blau); color: rgba(255,255,255,.78); font-size: 7.4pt; line-height: 1.55; display: grid; grid-template-columns: 1.15fr 1fr 1.05fr; gap: 6mm; }
+  footer h3 { margin: 0 0 1.4mm; font: 500 6.4pt/1 'Jost', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #e3a07f; }
+  footer p { margin: 0; }
+  footer b { color: #fff; font-weight: 500; }
+  footer .iban { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div class="seite">
+  <img class="wasser" src="../assets/logos/bildzeichen-schwarz.svg" alt="">
+
+  <header>
+    <img src="../assets/logo/quer-klar.svg" alt="Freunde des OvMG – Förderverein Oskar-von-Miller-Gymnasium">
+    <address><strong>Freunde des OvMG e.V.</strong><br>c/o Oskar-von-Miller-Gymnasium<br>Siegfriedstraße 22 · 80803 München<br>vorstand@freunde-ovmg.de</address>
+  </header>
+
+  <h1>Beitrittserklärung</h1>
+  <p class="intro">Hiermit erkläre ich meinen Beitritt zum<br><em>Verein der Freunde des Oskar-von-Miller-Gymnasiums e.V.</em></p>
+
+  <section>
+    <h2><b>1</b>Angaben zur Person</h2>
+    <div class="raster">
+      <div class="feld s1"><label>Titel</label><div class="eingabe" data-feld="titel"></div></div>
+      <div class="feld s2"><label>Vorname</label><div class="eingabe" data-feld="vorname"></div></div>
+      <div class="feld s3"><label>Name</label><div class="eingabe" data-feld="name"></div></div>
+      <div class="feld s6"><label>Straße und Hausnummer</label><div class="eingabe" data-feld="strasse"></div></div>
+      <div class="feld s2"><label>PLZ</label><div class="eingabe" data-feld="plz"></div></div>
+      <div class="feld s4"><label>Ort</label><div class="eingabe" data-feld="ort"></div></div>
+      <div class="feld s2"><label>Geburtsdatum</label><div class="eingabe" data-feld="geburtsdatum"></div></div>
+      <div class="feld s4"><label>Beruf</label><div class="eingabe" data-feld="beruf"></div></div>
+      <div class="feld s6"><label>E-Mail-Adresse</label><div class="eingabe" data-feld="email"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><b>2</b>Mitgliedsbeitrag</h2>
+    <div class="wahl">
+      <div class="option"><div class="kasten" data-feld="berufstaetig" data-typ="kasten"></div><div><strong>Ich bin berufstätig.</strong><span>Jahresbeitrag</span></div><div class="betrag">30 €<small> / Jahr</small></div></div>
+      <div class="option"><div class="kasten" data-feld="in_ausbildung" data-typ="kasten"></div><div><strong>Ich bin in Ausbildung.</strong><span>Schüler/in, Student/in, Auszubildende/r</span></div><div class="betrag">10 €<small> / Jahr</small></div></div>
+    </div>
+    <p class="hinweis">Der Beitrag ist jährlich bis zum 31. März fällig (§ 3 Abs. 3 der Satzung). Bitte überweisen Sie ihn auf das unten genannte Vereinskonto.</p>
+  </section>
+
+  <section>
+    <h2><b>3</b>Unterschrift</h2>
+    <div class="unterschrift">
+      <div class="feld"><label>Ort, Datum</label><div class="eingabe" data-feld="ort_datum"></div></div>
+      <div class="feld"><label>Unterschrift</label><div class="eingabe"></div></div>
+    </div>
+  </section>
+
+  <p class="datenschutz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Diese Daten werden nur für das interne Mitgliederverzeichnis erhoben. Eine Weitergabe der Daten erfolgt nicht.</span></p>
+
+  <p class="abgabe"><strong>Abgabe:</strong> im Sekretariat des Oskar-von-Miller-Gymnasiums oder per Post an die oben genannte Anschrift.</p>
+</div>
+
+<footer>
+  <div><h3>Vorstand</h3><p><b>Christian J. Hartmann</b>, Vorsitzender<br><b>Maximilian Ring</b>, stellv. Vorsitzender<br><b>Stephanie Inhuber</b>, Schatzmeisterin</p></div>
+  <div><h3>Bankverbindung</h3><p>Stadtsparkasse München<br><b class="iban">DE69 7015 0000 0111 1418 18</b><br>BIC SSKMDEMM</p></div>
+  <div><h3>Verein</h3><p>Verein der Freunde des<br>Oskar-von-Miller-Gymnasiums e.V.<br>Amtsgericht München VR 13730</p></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Impressum · Freunde des OvMG e.V.</title>
+<meta name="description" content="Impressum des Vereins der Freunde des Oskar-von-Miller-Gymnasiums e.V.">
+<meta name="theme-color" content="#ffffff">
+<script>
+/* Effekte nur einschalten, wenn der Browser alles Nötige kann – sonst bleibt die Seite ruhig und vollständig sichtbar. */
+(function (d, w) {
+  var h = d.documentElement, n = w.navigator || {};
+  var cs = w.CSS && w.CSS.supports;
+  var kann = 'IntersectionObserver' in w && 'requestAnimationFrame' in w && 'classList' in h && !!cs &&
+    (w.CSS.supports('clip-path', 'inset(0 0 0 0)') || w.CSS.supports('-webkit-clip-path', 'inset(0 0 0 0)')) &&
+    w.CSS.supports('(--a: 0)') && typeof NodeList !== 'undefined' && 'forEach' in NodeList.prototype;
+  var ruhig = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (kann && !ruhig) {
+    h.className += ' bewegung';
+    /* Sicherheitsnetz: Meldet sich das Skript nicht, wird alles sofort sichtbar. */
+    setTimeout(function () { if (!/\bbereit\b/.test(h.className)) h.className = h.className.replace(/\bbewegung\b/, ''); }, 2500);
+  }
+  if ((n.connection && n.connection.saveData) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2)) h.className += ' sparsam';
+})(document, window);
+</script>
+<script src="../assets/zugang.js"></script>
+<link rel="icon" href="../assets/logo/favicon-turm-tinte.svg" type="image/svg+xml" data-logo="favicon">
+<link rel="preload" href="../assets/schriften/source-serif-4-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/schriften/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/schriften/schriften.css">
+<link rel="stylesheet" href="website.css">
+</head>
+<body>
+<header class="kopf">
+  <div class="wrap">
+    <a class="marke" href="index.html" aria-label="Freunde des OvMG – zum Seitenanfang"><img src="../assets/logo/kopf-klar.svg" alt="Freunde des OvMG – Förderverein des Oskar-von-Miller-Gymnasiums" height="60" data-logo="kopf"></a>
+    <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue"><span class="striche" aria-hidden="true"><i></i><i></i><i></i></span><span>Menü</span></button>
+    <nav class="menue" id="menue" aria-label="Hauptmenü">
+      <a href="index.html#verein">Verein</a>
+      <a href="index.html#haus">Das Haus</a>
+      <a href="index.html#foerderung">Förderung</a>
+      <a href="index.html#spenden">Spenden</a>
+      <a href="index.html#kontakt">Kontakt</a>
+      <a class="knopf" href="index.html#mitglied">Mitglied werden</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="satzung-kopf">
+  <div class="wrap">
+    <div>
+      <p class="ueber">Rechtliches</p>
+      <h1 class="h1" style="font-size: clamp(36px, 4.4vw, 60px)">Impressum</h1>
+      <p>Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</p>
+    </div>
+  </div>
+</section>
+<section class="satzung-inhalt">
+  <div class="wrap">
+    <nav class="toc" aria-label="Inhalt"><h2>Inhalt</h2><ol>
+      <li><a href="#anbieter">Anbieter</a></li>
+      <li><a href="#vertretung">Vertretung</a></li>
+      <li><a href="#kontaktdaten">Kontakt</a></li>
+      <li><a href="#register">Registereintrag</a></li>
+      <li><a href="#verantwortlich">Verantwortlich für den Inhalt</a></li>
+      <li><a href="#website">Gestaltung und Umsetzung</a></li>
+      <li><a href="#bilder">Bildnachweis</a></li>
+    </ol></nav>
+    <article class="satzung-text impressum">
+      <section id="anbieter"><h2>Anbieter</h2>
+        <p>Verein der Freunde des Oskar-von-Miller-Gymnasiums e.V.<br>c/o Oskar-von-Miller-Gymnasium<br>Siegfriedstraße 22<br>80803 München</p></section>
+      <section id="vertretung"><h2>Vertreten durch den Vorstand</h2>
+        <p>Christian J. Hartmann (Vorsitzender)<br>Maximilian Ring (stellvertretender Vorsitzender)</p>
+        <p class="klein">Vorstand im Sinne des § 26 BGB; jedes Vorstandsmitglied ist einzelvertretungsberechtigt (§ 5 Abs. 2 und 3 der Satzung).</p></section>
+      <section id="kontaktdaten"><h2>Kontakt</h2>
+        <p>E-Mail: <a class="link" href="mailto:vorstand@freunde-ovmg.de">vorstand@freunde-ovmg.de</a><br>Telefon: <span class="platzhalter">[Telefonnummer]</span></p></section>
+      <section id="register"><h2>Registereintrag</h2>
+        <p>Eingetragen im Vereinsregister<br>Registergericht: Amtsgericht München<br>Registernummer: VR 13730</p></section>
+      <section id="verantwortlich"><h2>Verantwortlich für den Inhalt</h2>
+        <p>nach § 18 Abs. 2 Medienstaatsvertrag (MStV):<br>Christian J. Hartmann<br>Anschrift wie oben</p></section>
+      <section id="website"><h2>Gestaltung und Umsetzung</h2>
+        <p>Julian Theis<br><a class="link" href="https://theisapps.de" rel="noopener">theisapps.de</a></p></section>
+      <section id="bilder"><h2>Bildnachweis</h2>
+        <p>Fotos: Britta Mangold<br>Historische Aufnahme des Schulhauses: <span class="platzhalter">[Quelle]</span></p></section>
+    </article>
+  </div>
+</section>
+</main>
+
+<footer class="fuss">
+  <div class="wrap">
+    <div class="fuss-oben">
+      <div><img src="../assets/logo/quer-klar-weiss.svg" alt="Freunde des OvMG – Förderverein Oskar-von-Miller-Gymnasium" height="62" data-logo="fuss"><p>Verein der Freunde des Oskar-von-Miller-Gymnasiums e.V. – gemeinnützig und ehrenamtlich geführt.</p></div>
+      <div><h3>Verein</h3><ul><li><a href="index.html#verein">Über uns</a></li><li><a href="index.html#mitglied">Mitglied werden</a></li><li><a href="index.html#spenden">Spenden</a></li><li><a href="satzung.html">Satzung</a></li></ul></div>
+      <div><h3>Service</h3><ul><li><a href="dokumente/beitrittserklaerung.pdf" download>Beitrittserklärung (PDF)</a></li><li><a href="dokumente/satzung.pdf" download>Satzung (PDF)</a></li><li><a href="impressum.html">Impressum</a></li><li><a href="#">Datenschutz</a></li></ul></div>
+    </div>
+    <div class="fuss-unten"><span>© 2026 Freunde des OvMG e.V. · Siegfriedstraße 22 · 80803 München</span><span>Fotos: Britta Mangold</span></div>
+  </div>
+</footer>
+
+<button class="hoch" type="button" aria-label="Nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+
+<nav class="entwurf" aria-label="Entwurfsmappe">
+  <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="lang">Entwurfsmappe</span></a>
+  <span class="trenner"></span>
+  <a href="index.html">Startseite</a>
+  <a href="satzung.html">Satzung</a>
+  <span class="trenner"></span>
+  <span class="logo-wahl" style="position: relative; padding: 0">
+    <button type="button" aria-expanded="false" aria-controls="logo-menue" data-logo-knopf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17V9l4-3 4 3v8"/></svg>Logo</button>
+    <div class="logo-menue" id="logo-menue"><p>Logo-Variante wählen</p></div>
+  </span>
+</nav>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script src="website.js"></script>
+</body>
+</html>
