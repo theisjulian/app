@@ -27,7 +27,7 @@
     root.setAttribute('data-logo', /^[A-E]$/.test(logo) ? logo : 'A');
   } catch (e) { root.setAttribute('data-logo', 'A'); }
 
-  var istKonzept = /\/konzepte\//.test(location.pathname);
+  var istKonzept = /\/(konzepte|website)\//.test(location.pathname);
   if (istKonzept && !ok) {
     location.replace('../index.html#anmelden');
   }

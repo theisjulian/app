@@ -16,7 +16,7 @@
   document.querySelectorAll('[data-abmelden]').forEach(function (b) {
     b.addEventListener('click', function () { FVG.abmelden(); location.href = 'index.html'; });
   });
-  if (!FVG.ok && /\/logos\.html$/.test(location.pathname)) { location.replace('index.html#anmelden'); return; }
+  if (!FVG.ok && /\/logos?\.html$/.test(location.pathname)) { location.replace('index.html#anmelden'); return; }
 
   function skalieren() {
     document.querySelectorAll('.schirm').forEach(function (s) {

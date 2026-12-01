@@ -1,41 +1,60 @@
 # Entwurfsmappe: Website der Freunde des OvMG e.V.
 
 Passwortgeschützte Ansichtsseite für den Vorstand des Fördervereins des Oskar-von-Miller-Gymnasiums.
-Fünf Website-Konzepte zum Durchklicken, eine Logo-Präsentation und die nächsten Schritte.
 
-Reine statische Seite (HTML, CSS, JavaScript). Kein Build-Schritt, keine externen Abhängigkeiten,
-keine Verbindung zu Google: Schriften liegen lokal in `assets/schriften/`.
+**Stand Dezember 2026:** Der Vorstand hat sich für das Website-Konzept **„Klassisch“** und das Logo **„Modern“**
+entschieden. Beides ist ausgearbeitet; die übrigen Entwürfe liegen als Archiv weiter in `konzepte/` und `logos.html`.
+
+Reine statische Seite (HTML, CSS, JavaScript). Keine externen Abhängigkeiten, keine Verbindung zu Google:
+Schriften liegen lokal in `assets/schriften/`.
 
 ## Aufbau
 
 ```
 foerderverein-entwuerfe/
-├── index.html              Anmeldung + Übersicht (Konzepte, Logos, nächste Schritte)
-├── logos.html              Logo-Präsentation mit Anwendungsbeispielen
-├── konzepte/
-│   ├── one-pager.html      01 One-Pager (Empfehlung)
-│   ├── klassisch.html      02 Klassisch
-│   ├── mitmachen.html      03 Mitmachen
-│   ├── bildstark.html      04 Bildstark
-│   └── geschichte.html     05 Damals & heute
+├── index.html              Anmeldung + Übersicht (Auswahl, Website, Logo, Drucksachen, offene Punkte, Archiv)
+├── logo.html               Logo „Modern“, überarbeitet: Vorher/Nachher, Varianten, Farben, Schriften, Anwendung
+├── website/                ausgearbeitete Website „Klassisch“
+│   ├── index.html          Startseite
+│   ├── satzung.html        Satzung (Abschnitt wird aus drucksachen/satzung.json erzeugt)
+│   ├── impressum.html      Impressum (zwei Platzhalter offen)
+│   ├── website.css / .js   Gestaltung und Effekte
+│   └── dokumente/          beitrittserklaerung.pdf (ausfüllbar), satzung.pdf
+├── drucksachen/            Quellen der PDFs
+│   ├── satzung.json        Satzungstext (wortgetreu, einzige Quelle für Web und PDF)
+│   ├── beitrittserklaerung.html
+│   ├── satzung-druck.html  (erzeugt)
+│   ├── erzeugen.js         baut Satzungsseite und beide PDFs
+│   └── formularfelder.py   macht die Beitrittserklärung ausfüllbar
+├── konzepte/               Archiv: die fünf ersten Konzepte
+├── logos.html              Archiv: erste Logo-Präsentation
 └── assets/
-    ├── zugang.js           Passwortabfrage (SHA-256-Vergleich)
-    ├── mappe.css / .js     Gestaltung und Logik von Übersicht und Logo-Seite
-    ├── konzepte.css        gemeinsame Grundlage der fünf Konzepte
-    ├── praesentation.*     Blätterleiste unten auf den Konzeptseiten, Logo-Umschalter
-    ├── logos/              Logofamilie als SVG (schwarz/weiß), Schrift in Pfaden
+    ├── logo/               neue Logofamilie „Modern“ (quer, kompakt, hoch, Zeichen, Icons; Farbe/Schwarz/negativ/Weiß)
+    ├── logos/              Archiv: erste Logo-Varianten
+    ├── zugang.js           Passwortabfrage (SHA-256-Vergleich), schützt auch konzepte/ und website/
+    ├── mappe.css / .js     Übersicht und Logo-Seiten
     ├── bilder/             Fotos (Britta Mangold) und altes Schulhaus-Foto
     └── schriften/          Jost, Source Serif 4, Inter (SIL Open Font License)
 ```
 
-Die Konzeptseiten lassen sich mit `?logo=modern|familie|siegel|wortmarke` aufrufen.
-Die Auswahl in der Blätterleiste wird im Browser gemerkt.
+## Drucksachen neu erzeugen
+
+Nach Änderungen an `drucksachen/satzung.json` oder `drucksachen/beitrittserklaerung.html`:
+
+```bash
+node drucksachen/erzeugen.js && python3 drucksachen/formularfelder.py
+```
+
+Benötigt Node mit Playwright (Chromium) und Python mit `pypdf`. Der Satzungstext ist wortgetreu aus dem
+Original übernommen; einzige Korrektur: „Abs. l“ (kleines L) in § 5 Abs. 4 → „Abs. 1“.
+
+Das Logo wurde aus der historischen Turmzeichnung (`assets/logos/bildzeichen-schwarz.svg`) erzeugt;
+die Wortmarke ist in Jost gesetzt und in Pfade umgewandelt.
 
 ## Veröffentlichen
 
-Den Ordner `foerderverein-entwuerfe/` unverändert ins Repository legen, committen und pushen.
-Alle Pfade sind relativ, die Seite funktioniert in jedem Unterordner.
-Nicht in eine Sitemap aufnehmen.
+Den Ordner `foerderverein-entwuerfe/` ins Repository legen, committen und pushen.
+Alle Pfade sind relativ, die Seite funktioniert in jedem Unterordner. Nicht in eine Sitemap aufnehmen.
 
 Lokal testen:
 
@@ -44,7 +63,7 @@ python3 -m http.server 8000
 # dann http://localhost:8000/foerderverein-entwuerfe/ öffnen
 ```
 
-Die Anmeldung braucht https oder localhost. Per Doppelklick als Datei geöffnet, funktioniert sie nicht zuverlässig.
+Die Anmeldung braucht https oder localhost.
 
 ## Passwort
 
@@ -59,6 +78,6 @@ bei einem öffentlichen Repository, auch dort. Die Seiten sind mit `noindex` mar
 
 ## Hinweise
 
-- Fotos: Britta Mangold. Die Nutzung für den Förderverein ist noch nicht geklärt.
-- Logo-Varianten 01–04 nutzen das historische Turmzeichen der Schule. Freigabe durch die Schulleitung nötig.
-- Vorstand, Beiträge und Bankverbindung stammen von der bisherigen Website und sind noch zu bestätigen.
+- Fotos: Britta Mangold. Nutzung für den Förderverein voraussichtlich möglich, schriftliche Bestätigung offen.
+- Turmzeichen: Nutzung durch die Schule zugesichert.
+- Offene Punkte stehen in der Übersicht unter „Offene Punkte“ (u. a. Telefonnummer im Impressum, Datenschutzerklärung).

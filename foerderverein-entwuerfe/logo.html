@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Logo „Modern“ · Entwurfsmappe Freunde des OvMG</title>
+<script src="assets/zugang.js"></script>
+<link rel="icon" href="assets/logo/favicon-turm.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/schriften/schriften.css">
+<link rel="stylesheet" href="assets/mappe.css">
+<style>
+  :root { --tinte: #15202f; --blau: #1c3d6e; --ziegel: #9a4a26; --papier: #f7f5f0; --linie: #e3dfd6; }
+  .knopf { border-radius: 4px; }
+  .ueber { color: var(--ziegel); }
+  .l-held { padding: clamp(64px, 9vw, 128px) 0 clamp(56px, 7vw, 96px); text-align: center; }
+  .l-held .ueber { margin-bottom: 26px; }
+  .l-held .gross { width: min(100%, 760px); margin: 0 auto; }
+  .l-held .lead { margin: 44px auto 0; text-align: center; }
+
+  .vergleich { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: stretch; }
+  .vergleich figure { margin: 0; background: #fff; border: 1px solid var(--linie); border-radius: 18px; padding: clamp(28px, 4vw, 52px); display: flex; flex-direction: column; justify-content: space-between; gap: 32px; }
+  .vergleich figure img { width: 100%; max-width: 440px; }
+  .vergleich figcaption { font-size: 14px; color: var(--grau); display: flex; align-items: center; gap: 10px; }
+  .vergleich figcaption b { font-family: var(--titel); font-weight: 500; color: var(--tinte); font-size: 16px; }
+  .vergleich .pfeil { align-self: center; width: 48px; height: 48px; border-radius: 50%; background: var(--blau); color: #fff; display: grid; place-items: center; }
+  .vergleich .pfeil svg { width: 22px; height: 22px; }
+  .vergleich .neu { border-color: var(--blau); box-shadow: 0 30px 60px -36px rgba(28,61,110,.5); }
+  @media (max-width: 860px) { .vergleich { grid-template-columns: 1fr; } .vergleich .pfeil { transform: rotate(90deg); } }
+
+  .aenderungen { list-style: none; margin: clamp(48px, 6vw, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--blau); counter-reset: a; }
+  .aenderungen li { counter-increment: a; padding: 26px 24px 0 0; }
+  .aenderungen li + li { padding-left: 24px; border-left: 1px solid var(--linie); }
+  .aenderungen li::before { content: '0' counter(a); display: block; font-family: var(--titel); font-size: 14px; color: var(--ziegel); margin-bottom: 10px; letter-spacing: .08em; }
+  .aenderungen h3 { font-family: var(--titel); font-weight: 500; font-size: 21px; margin: 0 0 8px; line-height: 1.25; }
+  .aenderungen p { margin: 0; color: #4a5566; font-size: 15.5px; }
+  @media (max-width: 960px) { .aenderungen { grid-template-columns: 1fr 1fr; gap: 28px 0; } .aenderungen li:nth-child(3) { padding-left: 0; border-left: 0; } }
+  @media (max-width: 600px) { .aenderungen { grid-template-columns: 1fr; } .aenderungen li, .aenderungen li + li { padding: 20px 0 0; border-left: 0; } }
+
+  .varianten { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .v { border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; background: #fff; border: 1px solid var(--linie); }
+  .v .flaeche { flex: 1; min-height: 220px; display: grid; place-items: center; padding: 36px; }
+  .v .flaeche img { max-width: 100%; max-height: 96px; width: auto; }
+  .v .flaeche.hoch img { max-height: 180px; }
+  .v .unten { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--linie); font-size: 14px; }
+  .v .unten strong { font-weight: 600; }
+  .v .unten a { color: var(--blau); font-weight: 600; text-decoration: none; font-size: 13px; }
+  .v .unten a:hover { text-decoration: underline; }
+  .v.blau .flaeche { background: var(--blau); } .v.schwarz .flaeche { background: #141414; } .v.foto .flaeche { background: linear-gradient(rgba(16,40,75,.55), rgba(16,40,75,.55)), #000 url('assets/bilder/turmdach.jpg') center 30%/cover; }
+  .s3 { grid-column: span 3; } .s2 { grid-column: span 2; } .s6 { grid-column: span 6; }
+  @media (max-width: 960px) { .varianten { grid-template-columns: 1fr; } .s3, .s2, .s6 { grid-column: auto; } }
+
+  .groessen { display: flex; flex-wrap: wrap; align-items: flex-end; gap: clamp(20px, 4vw, 48px); padding: 40px; }
+  .groessen figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 12.5px; color: var(--grau); }
+
+  .farben { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .farbe { border-radius: 18px; overflow: hidden; border: 1px solid var(--linie); background: #fff; }
+  .farbe .feld { height: 150px; }
+  .farbe div.text { padding: 18px 20px; font-size: 14px; color: var(--grau); }
+  .farbe strong { display: block; font-family: var(--titel); font-weight: 500; font-size: 19px; color: var(--tinte); margin-bottom: 4px; }
+  .farbe code { font-size: 13px; }
+  @media (max-width: 860px) { .farben { grid-template-columns: 1fr 1fr; } }
+
+  .schriften { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .schrift { border: 1px solid var(--linie); border-radius: 18px; padding: 30px; background: #fff; }
+  .schrift .probe { font-size: 52px; line-height: 1; margin-bottom: 18px; color: var(--blau); }
+  .schrift strong { display: block; font-weight: 600; }
+  .schrift span { color: var(--grau); font-size: 14.5px; }
+  @media (max-width: 860px) { .schriften { grid-template-columns: 1fr; } }
+
+  .anwendung { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+  .blatt { background: #fff; border-radius: 6px; box-shadow: 0 30px 60px -28px rgba(20,32,47,.45), 0 0 0 1px rgba(20,32,47,.06); overflow: hidden; }
+  .blatt .schirm { position: relative; aspect-ratio: 210 / 297; overflow: hidden; }
+  .stapel { display: grid; gap: 24px; }
+  .tab { border-radius: 14px; overflow: hidden; background: #e9e6df; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 0 0 1px rgba(20,20,20,.06); }
+  .tab-leiste { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 0; }
+  .tab-reiter { display: flex; align-items: center; gap: 9px; padding: 9px 16px; background: #fff; border-radius: 10px 10px 0 0; font-size: 13px; }
+  .tab-reiter img { width: 16px; height: 16px; }
+  .tab-reiter.grau { background: transparent; color: #8a857b; }
+  .tab-inhalt { background: #fff; padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid #ddd8ce; }
+  .tab-inhalt img { height: 40px; }
+  .tab-inhalt span { display: flex; gap: 18px; font-size: 13px; color: #4a5566; }
+  .appraster { display: flex; gap: 20px; align-items: center; padding: 28px; border-radius: 14px; background: linear-gradient(135deg, #c8d4e6, #e9dccf); }
+  .appraster figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: #2a3445; }
+  .appraster img { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 10px 20px -10px rgba(0,0,0,.4); }
+  .appraster .leer { width: 64px; height: 64px; border-radius: 15px; background: rgba(255,255,255,.55); }
+  .regeln { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .regel { border: 1px solid var(--linie); border-radius: 14px; padding: 22px; background: #fff; }
+  .regel h4 { margin: 0 0 6px; font-family: var(--titel); font-weight: 500; font-size: 18px; }
+  .regel p { margin: 0; font-size: 14.5px; color: #4a5566; }
+  @media (max-width: 960px) { .anwendung, .regeln { grid-template-columns: 1fr; } }
+
+  .hinweis-turm { margin-top: 28px; display: flex; gap: 14px; align-items: flex-start; padding: 20px 24px; border-radius: 14px; background: #fff; border: 1px solid var(--linie); font-size: 15px; color: #4a5566; }
+  .hinweis-turm svg { width: 22px; height: 22px; flex: none; color: var(--blau); margin-top: 1px; }
+</style>
+</head>
+<body>
+<div id="inhalt">
+  <header class="m-kopf">
+    <div class="wrap">
+      <a class="m-marke" href="index.html"><img src="assets/logo/zeichen-farbe.svg" alt=""><span><strong>Freunde des OvMG e.V.</strong><small>Entwurfsmappe · Logo</small></span></a>
+      <nav class="m-nav" aria-label="Abschnitte">
+        <a class="optional" href="#vergleich">Vorher/Nachher</a>
+        <a class="optional" href="#varianten">Varianten</a>
+        <a class="optional" href="#farben">Farben &amp; Schriften</a>
+        <a class="optional" href="#anwendung">Anwendung</a>
+        <a href="index.html">Übersicht</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="l-held">
+    <div class="wrap">
+      <p class="ueber einblenden">Logo · Variante 01 „Modern“ · überarbeitet</p>
+      <img class="gross einblenden" src="assets/logo/quer-farbe.svg" alt="Logo Freunde des OvMG, Variante Modern">
+      <p class="lead einblenden">Das gewählte Logo, weiter verfeinert: Das historische Turmzeichen bleibt unverändert – es steht jetzt auf einer festen Kachel, die Wortmarke ist neu gesetzt, und es gibt Fassungen für jede Größe vom Briefkopf bis zum Browser-Tab.</p>
+    </div>
+  </section>
+
+  <section class="m-abschnitt papier" id="vergleich">
+    <div class="wrap">
+      <div class="m-kopfzeile einblenden">
+        <div><p class="ueber">Vorher / Nachher</p><h2 class="titel">Was sich geändert hat</h2></div>
+        <p class="lead">Die Grundidee bleibt: Turm links, Name rechts, darunter eine Linie und die Unterzeile. Feinschliff an vier Stellen macht das Zeichen kräftiger und eigenständiger.</p>
+      </div>
+      <div class="vergleich einblenden">
+        <figure><img src="assets/logos/modern-schwarz.svg" alt="Bisherige Fassung"><figcaption><b>Bisher</b> Entwurf November</figcaption></figure>
+        <span class="pfeil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <figure class="neu"><img src="assets/logo/quer-farbe.svg" alt="Überarbeitete Fassung"><figcaption><b>Neu</b> Ausarbeitung Dezember</figcaption></figure>
+      </div>
+      <ol class="aenderungen">
+        <li class="einblenden"><h3>Turm auf der Kachel</h3><p>Die feine Zeichnung steht weiß auf Dunkelblau. Das wirkt geschlossener, wie ein Siegel, und trägt auch auf Fotos.</p></li>
+        <li class="einblenden"><h3>Zwei Strichstärken</h3><p>„Freunde des“ ruhig, „OvMG“ halbfett: Der Name der Schule bekommt das Gewicht, die Zeile liest sich schneller.</p></li>
+        <li class="einblenden"><h3>Farbe mit Bezug</h3><p>Dunkelblau und die ziegelrote Linie stammen aus der Website – und vom Ziegeldach des Hauses.</p></li>
+        <li class="einblenden"><h3>Für kleine Größen</h3><p>Linien werden in kleinen Fassungen kräftiger gezeichnet, fürs Favicon gibt es einen eigenen Ausschnitt mit dem Turm.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="m-abschnitt" id="varianten">
+    <div class="wrap">
+      <div class="m-kopfzeile einblenden">
+        <div><p class="ueber">Varianten</p><h2 class="titel">Eine Familie für jeden Zweck</h2></div>
+        <p class="lead">Alle Dateien als SVG – verlustfrei skalierbar, Schrift in Pfaden, also überall gleich. Ein Klick auf „SVG“ lädt die Datei.</p>
+      </div>
+      <div class="varianten">
+        <div class="v s3 einblenden"><div class="flaeche"><img src="assets/logo/quer-farbe.svg" alt="Quer, Farbe"></div><div class="unten"><strong>Quer · Farbe</strong><a href="assets/logo/quer-farbe.svg" download>SVG</a></div></div>
+        <div class="v s3 blau einblenden"><div class="flaeche"><img src="assets/logo/quer-negativ.svg" alt="Quer, negativ auf Blau"></div><div class="unten"><strong>Quer · auf Dunkelblau</strong><a href="assets/logo/quer-negativ.svg" download>SVG</a></div></div>
+        <div class="v s3 einblenden"><div class="flaeche"><img src="assets/logo/quer-schwarz.svg" alt="Quer, Schwarz"></div><div class="unten"><strong>Quer · Schwarz</strong><a href="assets/logo/quer-schwarz.svg" download>SVG</a></div></div>
+        <div class="v s3 foto einblenden"><div class="flaeche"><img src="assets/logo/quer-weiss.svg" alt="Quer, Weiß auf Foto"></div><div class="unten"><strong>Quer · Weiß, auf Fotos</strong><a href="assets/logo/quer-weiss.svg" download>SVG</a></div></div>
+        <div class="v s2 einblenden"><div class="flaeche hoch"><img src="assets/logo/hoch-farbe.svg" alt="Hochformat"></div><div class="unten"><strong>Hochformat</strong><a href="assets/logo/hoch-farbe.svg" download>SVG</a></div></div>
+        <div class="v s2 einblenden"><div class="flaeche"><img src="assets/logo/kompakt-farbe.svg" alt="Kompakt" style="max-height: 56px"></div><div class="unten"><strong>Kompakt · Website-Kopf</strong><a href="assets/logo/kompakt-farbe.svg" download>SVG</a></div></div>
+        <div class="v s2 einblenden"><div class="flaeche"><img src="assets/logo/zeichen-farbe.svg" alt="Turmzeichen" style="max-height: 120px"></div><div class="unten"><strong>Turmzeichen</strong><a href="assets/logo/zeichen-farbe.svg" download>SVG</a></div></div>
+        <div class="v s6 einblenden"><div class="groessen">
+          <figure><img src="assets/logo/icon-farbe.svg" alt="" width="96" height="96">App-Icon 96 px</figure>
+          <figure><img src="assets/logo/icon-turm.svg" alt="" width="64" height="64">Ausschnitt 64 px</figure>
+          <figure><img src="assets/logo/favicon-turm.svg" alt="" width="32" height="32">Favicon 32 px</figure>
+          <figure><img src="assets/logo/favicon-turm.svg" alt="" width="16" height="16">16 px</figure>
+          <figure><img src="assets/logo/quer-farbe.svg" alt="" style="height: 30px">Mindestgröße quer: 30 px Höhe</figure>
+        </div><div class="unten"><strong>Kleine Größen</strong><span><a href="assets/logo/icon-turm.svg" download>App-Icon</a> · <a href="assets/logo/favicon-turm.svg" download>Favicon</a></span></div></div>
+      </div>
+      <div class="hinweis-turm einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p style="margin:0">Die Turmzeichnung selbst ist nicht verändert – nur Farbe, Kachel und Linienstärke. So bleibt es das bekannte Zeichen der Schule, dessen Nutzung dem Verein zugesichert wurde.</p></div>
+    </div>
+  </section>
+
+  <section class="m-abschnitt papier" id="farben">
+    <div class="wrap">
+      <div class="m-kopfzeile einblenden">
+        <div><p class="ueber">Farben und Schriften</p><h2 class="titel">Das Erscheinungsbild</h2></div>
+        <p class="lead">Website, Logo und Drucksachen verwenden dieselben vier Farben und drei Schriften. Alle Schriften sind frei lizenziert und lokal eingebunden.</p>
+      </div>
+      <div class="farben">
+        <div class="farbe einblenden"><div class="feld" style="background:#1c3d6e"></div><div class="text"><strong>Dunkelblau</strong><code>#1C3D6E</code> · RGB 28 61 110</div></div>
+        <div class="farbe einblenden"><div class="feld" style="background:#9a4a26"></div><div class="text"><strong>Ziegelrot</strong><code>#9A4A26</code> · RGB 154 74 38</div></div>
+        <div class="farbe einblenden"><div class="feld" style="background:#15202f"></div><div class="text"><strong>Tinte</strong><code>#15202F</code> · RGB 21 32 47</div></div>
+        <div class="farbe einblenden"><div class="feld" style="background:#f7f5f0"></div><div class="text"><strong>Papier</strong><code>#F7F5F0</code> · RGB 247 245 240</div></div>
+      </div>
+      <div class="schriften" style="margin-top: 16px">
+        <div class="schrift einblenden"><div class="probe" style="font-family: 'Jost'; font-weight: 500">OvMG</div><strong>Jost</strong><span>Logo und kleine Auszeichnungen</span></div>
+        <div class="schrift einblenden"><div class="probe" style="font-family: 'Source Serif 4'; font-weight: 500">Aa <i style="font-weight:400">Aa</i></div><strong>Source Serif 4</strong><span>Überschriften und Zitate</span></div>
+        <div class="schrift einblenden"><div class="probe" style="font-family: 'Inter'; font-weight: 500">Aa</div><strong>Inter</strong><span>Fließtext, Formulare, Tabellen</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="m-abschnitt" id="anwendung">
+    <div class="wrap">
+      <div class="m-kopfzeile einblenden">
+        <div><p class="ueber">Anwendung</p><h2 class="titel">Im Einsatz</h2></div>
+        <p class="lead">Die neue Beitrittserklärung trägt bereits das Vereinslogo statt des Schullogos. Im Browser erscheint der Turm als Symbol im Tab.</p>
+      </div>
+      <div class="anwendung">
+        <a class="blatt einblenden" href="website/dokumente/beitrittserklaerung.pdf" aria-label="Beitrittserklärung als PDF öffnen"><div class="schirm"><iframe data-src="drucksachen/beitrittserklaerung.html" data-breite="794" title="Vorschau Beitrittserklärung" tabindex="-1" aria-hidden="true"></iframe><span class="klick"></span></div></a>
+        <div class="stapel">
+          <div class="tab einblenden">
+            <div class="tab-leiste"><span class="tab-reiter"><img src="assets/logo/favicon-turm.svg" alt="">Freunde des OvMG e.V.</span><span class="tab-reiter grau">Neuer Tab</span></div>
+            <div class="tab-inhalt"><img src="assets/logo/kompakt-farbe.svg" alt=""><span><i>Verein</i><i>Spenden</i><i>Kontakt</i></span></div>
+          </div>
+          <div class="appraster einblenden">
+            <figure><img src="assets/logo/icon-turm.svg" alt="">OvMG</figure>
+            <figure><span class="leer"></span>&nbsp;</figure><figure><span class="leer"></span>&nbsp;</figure><figure><span class="leer"></span>&nbsp;</figure>
+          </div>
+          <div class="regeln">
+            <div class="regel einblenden"><h4>Schutzraum</h4><p>Rund um das Logo mindestens die halbe Kachelbreite frei lassen.</p></div>
+            <div class="regel einblenden"><h4>Unter 30 px Höhe</h4><p>Statt des Querformats das Kompakt-Logo oder nur das Turmzeichen verwenden.</p></div>
+            <div class="regel einblenden"><h4>Auf Fotos</h4><p>Die weiße Fassung auf ruhigen, dunklen Bildstellen platzieren.</p></div>
+            <div class="regel einblenden"><h4>Nicht verändern</h4><p>Kachel, Turm und Schrift nicht verzerren, umfärben oder neu anordnen.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="m-fuss">
+    <div class="wrap">
+      <img src="assets/logo/quer-negativ.svg" alt="Freunde des OvMG e.V.">
+      <span><a href="index.html">Zur Übersicht</a> · Entwurfsmappe · Stand Dezember 2026</span>
+    </div>
+  </footer>
+</div>
+<script src="assets/mappe.js"></script>
+</body>
+</html>
