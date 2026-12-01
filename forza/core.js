@@ -25,8 +25,8 @@
   /* Hinweis mit einer Aktion (z. B. „Rückgängig“), verschwindet nach 4,5 s */
   F.toastAct = (m, label, fn, ms = 4500) => {
     const t = document.getElementById('toast'); t.innerHTML = ''; const sp = document.createElement('span'); sp.textContent = m; const b = document.createElement('button'); b.className = 'toast-act'; b.textContent = label;
-    b.addEventListener('click', async () => { t.classList.remove('show'); clearTimeout(F._tt); try { await fn(); } catch (e) { F.err(e); } }, { once: true });
-    t.append(sp, b); t.classList.add('show', 'act'); clearTimeout(F._tt); F._tt = setTimeout(() => t.classList.remove('show', 'act'), ms);
+    b.addEventListener('click', async () => { t.classList.remove('show'); clearTimeout(F._tt); setTimeout(() => t.classList.remove('act'), 400); try { await fn(); } catch (e) { F.err(e); } }, { once: true });
+    t.classList.add('act'); t.append(sp, b); requestAnimationFrame(() => t.classList.add('show')); clearTimeout(F._tt); F._tt = setTimeout(() => { t.classList.remove('show'); setTimeout(() => { if (!t.classList.contains('show')) t.classList.remove('act'); }, 400); }, ms);
   };
   F.err = (e, where) => { console.error(where, e); F.toast('Fehler' + (where ? ' bei ' + where : '') + ': ' + (e && e.message ? e.message : e), 4500); };
   F.ls = { get(k, d) { try { const v = localStorage.getItem('forza-' + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('forza-' + k, JSON.stringify(v)); } catch {} } };
@@ -62,7 +62,7 @@
     pulldown: 'latzug', row: 'rudern', rows: 'rudern', fly: 'fliegende butterfly pec', flys: 'fliegende butterfly', squat: 'kniebeuge', deadlift: 'kreuzheben',
     bench: 'bankdrucken', press: 'drucken presse', calf: 'waden', calves: 'waden', lunge: 'ausfallschritt split', lunges: 'ausfallschritt', triceps: 'trizeps', biceps: 'bizeps',
     hamstring: 'beinbeuger', hamstrings: 'beinbeuger', quad: 'quadrizeps beinstrecker', quads: 'quadrizeps beinstrecker', abs: 'rumpf crunch', dip: 'dips', pullup: 'klimmzug',
-    chinup: 'chin klimmzug', raise: 'heben', extension: 'strecker strecken', curl: 'curl', plank: 'unterarmstutz stutz', stutz: 'unterarmstutz plank',
+    chinup: 'chin klimmzug', raise: 'heben', extension: 'strecker strecken', curl: 'curl', plank: 'unterarmstutz seitstutz plank', stutz: 'unterarmstutz seitstutz plank',
     dehnen: 'dehnung dehn', stretch: 'dehnung', mobility: 'mobilitat', haltung: 'mobilitat nacken bws', bws: 'brustwirbelsaule', therapie: 'therapieplan',
     klimmzug: 'klimmzug chin', liegestutz: 'liegestutz push up', pushup: 'liegestutz', crunch: 'crunch', wade: 'waden',
     hang: 'dead hang hangen', hangen: 'dead hang hangendes', haengen: 'dead hang', griff: 'unterarme hang farmer flexbar', grip: 'unterarme hang farmer', griffkraft: 'unterarme hang farmer',
@@ -71,13 +71,19 @@
     knie: 'step down spanish kniebeuge beinstrecker', patella: 'spanish step down', hufte: 'gesass abduktion clamshell monster 90 90', huefte: 'gesass abduktion clamshell',
     swing: 'kettlebell', kb: 'kettlebell', isometrisch: 'halten stutz wandsitzen spanish', halten: 'halten stutz hang', physio: 'therapieplan', reha: 'therapieplan step down spanish',
     ruckenschmerz: 'mcgill bird dog seitstutz', bandscheibe: 'mcgill bird dog seitstutz', lws: 'mcgill bird dog', mcgill: 'mcgill bird seitstutz',
+    rdl: 'rumanisches', ohp: 'schulterdrucken', overhead: 'uber kopf schulterdrucken overhead', lateral: 'seitheben', raises: 'heben', hws: 'nacken kinn', halswirbelsaule: 'nacken kinn',
+    lendenwirbelsaule: 'mcgill bird dog rumpf', glutes: 'gesass hip glute', tricep: 'trizeps', bicep: 'bizeps', abs: 'rumpf crunch', core: 'rumpf', physio: 'kinn bird dog pallof katze mcgill dynamische',
     po: 'gesass hip thrust glute', trapez: 'shrugs schulterheben', nackenmuskel: 'shrugs nacken', adduktor: 'adduktoren', abduktor: 'abduktoren abduktion' };
+  // Mehrwort-Begriffe vor dem Zerlegen zusammenziehen („pull up“, „leg press“ …)
+  const PHR = [[/\bpull ?ups?\b/g, 'klimmzug'], [/\bchin ?ups?\b/g, 'chin'], [/\bpush ?ups?\b/g, 'liegestutz'], [/\bleg ?press\b/g, 'beinpresse'], [/\bleg ?curl\b/g, 'beinbeuger'], [/\bleg ?extension\b/g, 'leg extension'], [/\blat ?pull ?down\b/g, 'latzug'],
+    [/\bohne ger(a|ae)te?\b/g, 'korpergewicht'], [/\bdead ?hang\b/g, 'dead hang'], [/\bhip ?thrusts?\b/g, 'hip thrust'], [/\bface ?pulls?\b/g, 'face pull'], [/\bcalf ?raises?\b/g, 'waden']];
   F.exSearch = (q, list) => {
+    let qq = nz(q); for (const [re, r] of PHR) qq = qq.replace(re, r); q = qq;
     const toks = nz(q).split(' ').filter((t) => t.length >= 2 || /\d/.test(t)); if (!toks.length) return list.map((e) => ({ e, sc: 0 }));
     const freq = F.exFreq ? F.exFreq(90) : {};
     const prep = (e) => e._sx || (e._sx = { name: nz(e.name), nw: nz(e.name).split(' '),
       mus: nz((e.muscles_primary || []).map((m) => (E.LABEL[m] || '') + ' ' + m).join(' ')), sec: nz((e.muscles_secondary || []).map((m) => (E.LABEL[m] || '') + ' ' + m).join(' ')),
-      eq: nz((e.equipment || []).concat(e.equipment_alt || []).map((i) => (F.itemLabel ? F.itemLabel(i) : '') + ' ' + i).join(' ')), pat: nz(e.pattern), txt: nz((e.content || {}).hinweis || '') });
+      musP: nz((e.muscles_primary || []).map((m) => (E.LABEL[m] || '') + ' ' + m).join(' ')), eq: nz((e.equipment || []).concat(e.equipment_alt || []).map((i) => (F.itemLabel ? F.itemLabel(i) : '') + ' ' + i).join(' ')), pat: nz(e.pattern), txt: nz((e.content || {}).hinweis || '') });
     const tokScore = (x, t) => {
       let best = 0;
       for (const w of x.nw) { if (w === t) best = Math.max(best, 14); else if (w.startsWith(t)) best = Math.max(best, 11); else if (w.includes(t) && t.length >= 3) best = Math.max(best, 4); } // mitten im Wort zählt weniger (sonst passt „rücken“ auf „drücken“)
@@ -88,8 +94,8 @@
       return best;
     };
     const out = [];
-    for (const e of list) { const x = prep(e); let sc = 0, ok = true; for (const t of toks) { const v = tokScore(x, t); if (!v) { ok = false; break; } sc += v; }
-      if (!ok) continue; if (x.name.startsWith(toks[0])) sc += 4; sc += Math.min(4, freq[e.id] || 0); out.push({ e, sc }); }
+    for (const e of list) { const x = prep(e); let sc = 0, ok = true; for (const t of toks) { const v = tokScore(x, t); if (!v) { ok = false; break; } sc += v + (t.length >= 4 && x.musP.split(' ').some((w) => w.startsWith(t)) ? 5 : 0); } // Hauptmuskel schlägt Namensteil („brust“ → Brustpresse vor „Latzug zur Brust“)
+      if (!ok) continue; if (x.name.startsWith(toks[0])) sc += 4; if (e.dosage_profile === 'M' && !toks.some((t) => /dehn|mobil|stretch|haltung|bws|nacken|hws/.test(t))) sc -= 3; /* Dehnungen nur nach vorn, wenn danach gesucht wird */ sc += Math.min(4, freq[e.id] || 0); out.push({ e, sc }); }
     return out.sort((a, b) => b.sc - a.sc || a.e.name.localeCompare(b.e.name, 'de'));
   };
 

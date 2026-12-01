@@ -173,7 +173,7 @@
     return topBar(s, dnEx) + `<div class="fz${enter(st.id)}">
       <div class="eyebrow">Übung ${F.ui.tr.ei + 1} von ${exs.length}</div>${ssStrip(s, se)}
       <div class="h1 fz-name">${esc(ex.name)}</div>
-      <div class="fz-sub"><b>Satz ${st.set_no} von ${se.sets.length}</b> · Ziel ${byName && !/\bs\b|sek/i.test(se.planned_reps || '') ? cs.join('–') + ' s' : esc(se.planned_reps || '')}${perSide ? ' je Seite' : ''}${se.planned_rir && !timed ? ' · Reserve ' + esc(se.planned_rir) : ''}</div>
+      <div class="fz-sub"><b>Satz ${st.set_no} von ${se.sets.length}</b> · Ziel ${byName && !/\bs\b|sek/i.test(se.planned_reps || '') ? cs.join('–') + ' s' : esc(se.planned_reps || '')}${perSide ? ' je Seite' : ''}${se.planned_rir && !timed ? ' · Reserve ' + esc(se.planned_rir) : ''}</div>${/^Therapieplan: ./.test(se.why || '') ? `<div class="fz-note">${esc((se.why || '').replace(/^Therapieplan:\s*/, '').replace(/\s*·?\s*Superset mit .*$/, ''))}</div>` : ''}
       <div class="fz-vals">${noLoad(ex) ? '' : stepper('load_kg', tg.load_kg, 'decimal', unit)}${stepper(fld, val, 'numeric', timed ? 'Sekunden' : 'Wiederholungen')}</div>
       ${timed ? `<button class="btn block fz-cd" data-act="cdStart" data-s="${st.id}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg> Countdown starten${perSide ? ' · je Seite' : ''}</button>` : ''}
       <div class="fz-plates" id="fz-plates" data-ex="${ex.id}">${F.platesTxt(ex, Number(tg.load_kg))}</div>
