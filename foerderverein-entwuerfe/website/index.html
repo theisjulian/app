@@ -32,11 +32,10 @@
 <link rel="stylesheet" href="website.css">
 </head>
 <body>
-<div class="fortschritt" aria-hidden="true"></div>
 
 <header class="kopf">
   <div class="wrap">
-    <a class="marke" href="#start" aria-label="Freunde des OvMG – zum Seitenanfang"><img src="../assets/logo/kompakt-klar.svg" alt="Freunde des OvMG" height="48" data-logo="kopf"></a>
+    <a class="marke" href="#start" aria-label="Freunde des OvMG – zum Seitenanfang"><img src="../assets/logo/kopf-klar.svg" alt="Freunde des OvMG – Förderverein des Oskar-von-Miller-Gymnasiums" height="60" data-logo="kopf"></a>
     <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue"><span class="striche" aria-hidden="true"><i></i><i></i><i></i></span><span>Menü</span></button>
     <nav class="menue" id="menue" aria-label="Hauptmenü">
       <a href="#verein">Verein</a>
@@ -69,23 +68,12 @@
     </div>
     <figure class="bogen">
       <span class="bogen-rahmen" aria-hidden="true"></span>
-      <div class="bogen-bild"><img src="../assets/bilder/turm-kastanie.jpg" alt="Der Uhrturm des Oskar-von-Miller-Gymnasiums hinter Kastanienblättern" data-parallax="0.06" fetchpriority="high"></div>
-      <div class="siegelring" aria-hidden="true">
-        <svg viewBox="0 0 118 118"><defs><path id="kreis" d="M59 59 m-45 0 a45 45 0 1 1 90 0 a45 45 0 1 1 -90 0"/></defs><text><textPath href="#kreis" textLength="280">Freunde des OvMG · seit 1990 ·</textPath></text></svg>
-        <img src="../assets/logo/zeichen-klar.svg" alt="" data-logo="zeichen">
-      </div>
+      <div class="bogen-bild"><img src="../assets/bilder/turm-kastanie.jpg" alt="Der Uhrturm des Oskar-von-Miller-Gymnasiums hinter Kastanienblättern" fetchpriority="high"></div>
       <figcaption>Foto: Britta Mangold</figcaption>
     </figure>
   </div>
-  <a class="weiter" href="#verein">Entdecken<i></i></a>
 </section>
 
-<div class="laufband" aria-hidden="true">
-  <div class="laufband-spur">
-    <span>Carpe diem</span><span>Pflege der Jugend schafft rüstiges Alter</span><span>Dies diem docet</span><span>Seit 1912 an der Siegfriedstraße</span><span>Freunde des OvMG</span>
-    <span>Carpe diem</span><span>Pflege der Jugend schafft rüstiges Alter</span><span>Dies diem docet</span><span>Seit 1912 an der Siegfriedstraße</span><span>Freunde des OvMG</span>
-  </div>
-</div>
 
 <section class="abschnitt abschnitt--papier verein" id="verein" aria-labelledby="verein-titel">
   <div class="wrap">
@@ -108,10 +96,10 @@
 <section class="zahlen" aria-label="Der Verein in Zahlen">
   <div class="wrap">
     <ul>
-      <li class="auf"><strong data-zahl="1912">1912</strong><span>Einweihung des Stammgebäudes</span></li>
-      <li class="auf"><strong data-zahl="1990">1990</strong><span>Gründung des Vereins</span></li>
-      <li class="auf"><strong><span data-zahl="30">30</span><small>€</small></strong><span>Jahresbeitrag, in Ausbildung 10 €</span></li>
-      <li class="auf"><strong><span data-zahl="100">100</span><small>%</small></strong><span>ehrenamtliche Vorstandsarbeit</span></li>
+      <li class="auf"><strong>1912</strong><span>Einweihung des Stammgebäudes</span></li>
+      <li class="auf"><strong>1990</strong><span>Gründung des Vereins</span></li>
+      <li class="auf"><strong>30<small>€</small></strong><span>Jahresbeitrag, in Ausbildung 10 €</span></li>
+      <li class="auf"><strong>100<small>%</small></strong><span>ehrenamtliche Vorstandsarbeit</span></li>
     </ul>
   </div>
 </section>
@@ -124,11 +112,11 @@
     </div>
     <div class="haus-raster">
       <figure class="haus-damals auf">
-        <div class="rahmen vorhang"><img src="../assets/bilder/schulhaus-vorher.jpg" alt="Das Schulgebäude mit Uhrturm vor der Generalsanierung" loading="lazy"></div>
+        <div class="rahmen"><img src="../assets/bilder/schulhaus-vorher.jpg" alt="Das Schulgebäude mit Uhrturm vor der Generalsanierung" loading="lazy"></div>
         <figcaption><span class="jahr">1912</span>Vor der Sanierung</figcaption>
       </figure>
       <figure class="haus-heute auf">
-        <div class="rahmen vorhang"><img src="../assets/bilder/turm-hauptbau.jpg" alt="Uhrturm und geschwungener Hauptbau nach der Sanierung" loading="lazy"></div>
+        <div class="rahmen"><img src="../assets/bilder/turm-hauptbau.jpg" alt="Uhrturm und geschwungener Hauptbau nach der Sanierung" loading="lazy"></div>
         <figcaption><span class="jahr">heute</span>Nach der Sanierung · Foto: Britta Mangold</figcaption>
       </figure>
     </div>
@@ -139,7 +127,7 @@
   <div class="rundgang-halter">
     <div class="wrap rundgang-kopf">
       <h3 class="h3" id="rundgang-titel">Ein Rundgang durchs Haus</h3>
-      <p>Fotos: Britta Mangold <span aria-hidden="true">· seitlich wischen →</span></p>
+      <div class="rundgang-nav"><span>Fotos: Britta Mangold</span><button type="button" data-rund="-1" aria-label="Zurück"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" data-rund="1" aria-label="Weiter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
     </div>
     <div class="rundgang-buehne" tabindex="0" aria-label="Bildergalerie, seitlich scrollbar">
       <div class="rundgang-spur">
@@ -154,16 +142,15 @@
         <span class="ende"></span>
       </div>
     </div>
-    <div class="wrap"><div class="rundgang-zaehler" aria-hidden="true"><i></i></div></div>
   </div>
 </section>
 
 <section class="spruch" aria-label="Inschrift am Torbogen">
   <div class="raster">
-    <div class="bild"><img src="../assets/bilder/woelfin-torbogen.jpg" alt="Kapitolinische Wölfin auf dem Torbogen mit der Inschrift „Pflege der Jugend schafft rüstiges Alter“" loading="lazy" data-parallax="0.1"><span class="bildnachweis">Foto: Britta Mangold</span></div>
+    <div class="bild"><img src="../assets/bilder/woelfin-torbogen.jpg" alt="Kapitolinische Wölfin auf dem Torbogen mit der Inschrift „Pflege der Jugend schafft rüstiges Alter“" loading="lazy"><span class="bildnachweis">Foto: Britta Mangold</span></div>
     <div class="text">
       <p class="ueber auf">Am Torbogen unter der Wölfin</p>
-      <blockquote data-woerter><span class="anf">„</span>Pflege der Jugend schafft rüstiges Alter.<span class="anf">“</span></blockquote>
+      <blockquote class="auf"><span class="anf">„</span>Pflege der Jugend schafft rüstiges Alter.<span class="anf">“</span></blockquote>
       <p class="auf">Der Spruch am Schulgebäude beschreibt ziemlich genau, worum es uns geht: in die Schülerinnen und Schüler von heute zu investieren.</p>
     </div>
   </div>
@@ -176,7 +163,6 @@
       <p class="lead auf">Vom Alten Realgymnasium zum Oskar-von-Miller-Gymnasium – und seit 1990 mit einem Verein, der die Schule begleitet.</p>
     </div>
     <div style="position: relative">
-      <span class="chronik-linie" aria-hidden="true"></span>
       <ol class="chronik">
         <li class="auf"><div class="eintrag"><span class="jahr">1912</span><h3>Einweihung</h3><p>Am 18. September wird das Stammgebäude an der Siegfriedstraße eingeweiht.</p></div></li>
         <li class="auf"><div class="eintrag"><span class="jahr"><span class="platzhalter">[Jahr]</span></span><h3>Neuer Name</h3><p>Aus dem Alten Realgymnasium wird das Oskar-von-Miller-Gymnasium.</p></div></li>
@@ -197,15 +183,15 @@
     </div>
     <div class="foerder">
       <article class="karte auf">
-        <div class="rahmen vorhang"><img src="../assets/bilder/dachgeschoss.jpg" alt="Heller Aufenthaltsbereich im ausgebauten Dachgeschoss" loading="lazy"></div>
+        <div class="rahmen"><img src="../assets/bilder/dachgeschoss.jpg" alt="Heller Aufenthaltsbereich im ausgebauten Dachgeschoss" loading="lazy"></div>
         <div class="inhalt"><span class="nr">01</span><h3 class="h3">Ganztags&shy;betreuung</h3><p>Organisation und Unterhalt einer offenen Ganztagsbetreuung für Schülerinnen und Schüler.</p></div>
       </article>
       <article class="karte auf">
-        <div class="rahmen vorhang"><img src="../assets/bilder/wendeltreppe.jpg" alt="Wendeltreppe mit der Inschrift „Dies diem docet“" loading="lazy"></div>
+        <div class="rahmen"><img src="../assets/bilder/wendeltreppe.jpg" alt="Wendeltreppe mit der Inschrift „Dies diem docet“" loading="lazy"></div>
         <div class="inhalt"><span class="nr">02</span><h3 class="h3">Unterrichts&shy;material</h3><p>Anschaffungen für den Unterricht, die über die Ausstattung der Schule hinausgehen.</p></div>
       </article>
       <article class="karte auf">
-        <div class="rahmen vorhang"><img src="../assets/bilder/sporthalle.jpg" alt="Die sanierte Sporthalle" loading="lazy"></div>
+        <div class="rahmen"><img src="../assets/bilder/sporthalle.jpg" alt="Die sanierte Sporthalle" loading="lazy"></div>
         <div class="inhalt"><span class="nr">03</span><h3 class="h3">Schul&shy;veranstaltungen</h3><p>Unterstützung von Konzerten, Festen, Wettbewerben und allem, was das Schulleben ausmacht.</p></div>
       </article>
     </div>

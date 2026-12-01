@@ -33,7 +33,7 @@ foerderverein-entwuerfe/
 ├── logos.html              Archiv: erste Logo-Präsentation
 └── assets/
     ├── logo/               Logofamilie „Modern“: SVG, png/ und freunde-ovmg-logo.zip
-    │                       Formen quer|kompakt|hoch|zeichen × Fassungen klar|klar-blau|klar-weiss|farbe|blau|schwarz|negativ|weiss
+    │                       Formen quer|kopf|kompakt|hoch|zeichen × Fassungen klar|klar-blau|klar-weiss|farbe|blau|schwarz|negativ|weiss
     ├── logos/              Archiv: erste Logo-Varianten
     ├── zugang.js           Passwortabfrage (SHA-256-Vergleich), schützt auch konzepte/ und website/
     ├── mappe.css / .js     Übersicht und Logo-Seiten
@@ -43,10 +43,11 @@ foerderverein-entwuerfe/
 
 ## Effekte und ältere Geräte
 
+Bewegung ist bewusst sparsam: Die Überschrift baut sich beim Laden einmal auf, das Titelbild blendet weich ein,
+Inhalte erscheinen beim Scrollen mit einem kurzen Einblenden; dazu ruhige Hover-Rückmeldungen.
 Die Website ist vollständig lesbar ohne JavaScript und ohne Effekte. Ein Prüfskript im `<head>` setzt die Klasse
 `bewegung` nur, wenn der Browser IntersectionObserver, CSS-Variablen und clip-path beherrscht und „Bewegung reduzieren“
 nicht eingeschaltet ist. Meldet sich `website.js` nicht innerhalb von 2,5 s, wird `bewegung` wieder entfernt.
-Bei Datensparmodus oder sehr schwachen Geräten (Klasse `sparsam`) entfallen Parallaxe und der seitliche Rundgang.
 
 ## Logo neu erzeugen
 

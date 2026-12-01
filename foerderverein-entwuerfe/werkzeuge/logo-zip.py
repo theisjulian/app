@@ -6,7 +6,8 @@ LIESMICH = """Logo – Freunde des OvMG e.V.
 
 Formen
   quer      Hauptlogo: Turm links, Name rechts
-  kompakt   ohne Unterzeile, für Kopfzeilen und kleine Flächen
+  kopf      für Website-Kopfzeilen: Unterzeile in normaler Schrift, auch klein lesbar
+  kompakt   ohne Unterzeile, für sehr kleine Flächen
   hoch      Turm oben, Name darunter
   zeichen   nur der Turm
   icon-…    App-Icon, favicon-… Browser-Symbol
