@@ -4,6 +4,7 @@
    1. Satzung (Text in drucksachen/satzung.json) -> website/satzung.html (Abschnitt zwischen den Markern)
                                                  -> drucksachen/satzung-druck.html -> website/dokumente/satzung.pdf
    2. drucksachen/beitrittserklaerung.html -> website/dokumente/beitrittserklaerung.pdf (+ Feldpositionen)
+   3. drucksachen/fragebogen.html -> drucksachen/fragebogen.pdf (Fragen an den Vorstand)
    Benötigt Playwright mit Chromium. */
 const fs = require('fs');
 const path = require('path');
@@ -69,7 +70,7 @@ const druck = `<!doctype html>
   .fuss { column-span: all; margin-top: 6mm; padding-top: 3.5mm; border-top: .4pt solid #c9ced6; font: 400 7.6pt/1.5 'Inter', sans-serif; color: #5a6474; }
 </style></head>
 <body>
-<header><img src="../assets/logo/quer-farbe.svg" alt="Freunde des OvMG"><span>Fassung vom 7. April 2016</span></header>
+<header><img src="../assets/logo/quer-klar.svg" alt="Freunde des OvMG"><span>Fassung vom 7. April 2016</span></header>
 <h1>Satzung<small>des „Vereins der Freunde des Oskar-von-Miller-Gymnasiums“</small></h1>
 <p class="register">${esc(satzung.register)}</p>
 <main>
@@ -93,15 +94,27 @@ fs.writeFileSync(D('drucksachen/satzung-druck.html'), druck);
     footerTemplate: '<div style="width:100%;padding:0 17mm;font:7px Helvetica,Arial,sans-serif;color:#8a93a1;display:flex;justify-content:space-between"><span>Satzung · Verein der Freunde des Oskar-von-Miller-Gymnasiums e.V.</span><span>Seite <span class="pageNumber"></span> von <span class="totalPages"></span></span></div>'
   });
 
-  await page.goto('file://' + D('drucksachen/beitrittserklaerung.html'));
-  await page.evaluate(() => document.fonts.ready);
-  await page.emulateMedia({ media: 'print' });
-  const felder = await page.evaluate(() => Array.from(document.querySelectorAll('[data-feld]')).map((el) => {
-    const r = el.getBoundingClientRect();
-    return { name: el.dataset.feld, typ: el.dataset.typ || 'text', x: r.left, y: r.top, w: r.width, h: r.height };
-  }));
-  await page.pdf({ path: D('website/dokumente/beitrittserklaerung.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
-  fs.writeFileSync(D('drucksachen/felder.json'), JSON.stringify(felder, null, 1));
+  // Formulare: Felder je Seite vermessen (A4 = 1122,52 CSS-Pixel hoch)
+  const formulare = [
+    ['drucksachen/beitrittserklaerung.html', 'website/dokumente/beitrittserklaerung.pdf', 'drucksachen/felder.json'],
+    ['drucksachen/fragebogen.html', 'drucksachen/fragebogen.pdf', 'drucksachen/felder-fragebogen.json'],
+  ];
+  let anzahl = 0;
+  for (const [quelle, ziel, json] of formulare) {
+    await page.goto('file://' + D(quelle));
+    await page.evaluate(() => document.fonts.ready);
+    await page.emulateMedia({ media: 'print' });
+    const felder = await page.evaluate(() => {
+      const SEITE = 297 * 96 / 25.4;
+      return Array.from(document.querySelectorAll('[data-feld]')).map((el) => {
+        const r = el.getBoundingClientRect(), y = r.top + window.scrollY, s = Math.floor(y / SEITE);
+        return { name: el.dataset.feld, typ: el.dataset.typ || 'text', seite: s, x: r.left, y: y - s * SEITE, w: r.width, h: r.height };
+      });
+    });
+    await page.pdf({ path: D(ziel), format: 'A4', printBackground: true, preferCSSPageSize: true });
+    fs.writeFileSync(D(json), JSON.stringify({ pdf: ziel, felder }, null, 1));
+    anzahl += felder.length;
+  }
   await browser.close();
-  console.log('Satzung und Beitrittserklärung erzeugt,', felder.length, 'Formularfelder vermessen.');
+  console.log('Satzung, Beitrittserklärung und Fragebogen erzeugt,', anzahl, 'Formularfelder vermessen.');
 })();

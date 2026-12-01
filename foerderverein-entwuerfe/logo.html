@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Logo „Modern“ · Entwurfsmappe Freunde des OvMG</title>
 <script src="assets/zugang.js"></script>
-<link rel="icon" href="assets/logo/favicon-turm.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo/favicon-turm-tinte.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/schriften/schriften.css">
 <link rel="stylesheet" href="assets/mappe.css">
 <style>
@@ -90,6 +90,27 @@
   .regel p { margin: 0; font-size: 14.5px; color: #4a5566; }
   @media (max-width: 960px) { .anwendung, .regeln { grid-template-columns: 1fr; } }
 
+  .baukasten { border: 1px solid var(--linie); border-radius: 20px; overflow: hidden; background: #fff; }
+  .bk-steuer { display: flex; flex-wrap: wrap; gap: 18px 36px; padding: 22px 26px; border-bottom: 1px solid var(--linie); }
+  .bk-steuer > div > span { display: block; font: 500 11px/1 var(--titel); letter-spacing: .18em; text-transform: uppercase; color: var(--hellgrau); margin-bottom: 10px; }
+  .bk-wahl { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--papier); border-radius: 999px; }
+  .bk-wahl button { font: 500 14px/1 var(--text); border: 0; background: none; padding: 9px 14px; border-radius: 999px; cursor: pointer; color: #4a5566; }
+  .bk-wahl button.an { background: #fff; color: var(--tinte); box-shadow: 0 2px 8px -3px rgba(0,0,0,.25); }
+  .bk-buehne { min-height: 380px; display: flex; align-items: center; justify-content: center; padding: clamp(32px, 6vw, 72px); transition: background .4s; }
+  .bk-buehne img { max-width: min(100%, 620px); max-height: 240px; width: auto; }
+  .bk-buehne[data-grund="papier"] { background: var(--papier); }
+  .bk-buehne[data-grund="dunkelblau"] { background: #10284b; }
+  .bk-buehne[data-grund="tinte"] { background: #15202f; }
+  .bk-buehne[data-grund="foto"] { background: linear-gradient(rgba(16,40,75,.5), rgba(16,40,75,.5)), url('assets/bilder/turmdach.jpg') center 30%/cover; }
+  .bk-fuss { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 26px; border-top: 1px solid var(--linie); }
+  .bk-fuss code { font-size: 13px; color: var(--grau); }
+  .bk-fuss div { display: flex; gap: 10px; }
+  .bk-fuss .knopf { min-height: 42px; padding: 0 18px; font-size: 14px; }
+  .paket { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 30px 34px; border-radius: 20px; background: var(--blau); color: #fff; }
+  .paket h3 { margin: 0 0 6px; font-family: 'Source Serif 4', serif; font-weight: 500; font-size: 26px; }
+  .paket p { margin: 0; color: rgba(255,255,255,.75); max-width: 46em; }
+  .paket .knopf.hell { background: #fff; color: var(--blau); border-color: #fff; }
+  @media (max-width: 760px) { .paket, .bk-fuss { flex-direction: column; align-items: flex-start; } .bk-buehne { min-height: 260px; } }
   .hinweis-turm { margin-top: 28px; display: flex; gap: 14px; align-items: flex-start; padding: 20px 24px; border-radius: 14px; background: #fff; border: 1px solid var(--linie); font-size: 15px; color: #4a5566; }
   .hinweis-turm svg { width: 22px; height: 22px; flex: none; color: var(--blau); margin-top: 1px; }
 </style>
@@ -98,10 +119,10 @@
 <div id="inhalt">
   <header class="m-kopf">
     <div class="wrap">
-      <a class="m-marke" href="index.html"><img src="assets/logo/zeichen-farbe.svg" alt=""><span><strong>Freunde des OvMG e.V.</strong><small>Entwurfsmappe · Logo</small></span></a>
+      <a class="m-marke" href="index.html"><img src="assets/logo/zeichen-klar.svg" alt=""><span><strong>Freunde des OvMG e.V.</strong><small>Entwurfsmappe · Logo</small></span></a>
       <nav class="m-nav" aria-label="Abschnitte">
         <a class="optional" href="#vergleich">Vorher/Nachher</a>
-        <a class="optional" href="#varianten">Varianten</a>
+        <a class="optional" href="#baukasten">Varianten</a>
         <a class="optional" href="#farben">Farben &amp; Schriften</a>
         <a class="optional" href="#anwendung">Anwendung</a>
         <a href="index.html">Übersicht</a>
@@ -112,8 +133,9 @@
   <section class="l-held">
     <div class="wrap">
       <p class="ueber einblenden">Logo · Variante 01 „Modern“ · überarbeitet</p>
-      <img class="gross einblenden" src="assets/logo/quer-farbe.svg" alt="Logo Freunde des OvMG, Variante Modern">
-      <p class="lead einblenden">Das gewählte Logo, weiter verfeinert: Das historische Turmzeichen bleibt unverändert – es steht jetzt auf einer festen Kachel, die Wortmarke ist neu gesetzt, und es gibt Fassungen für jede Größe vom Briefkopf bis zum Browser-Tab.</p>
+      <img class="gross einblenden" src="assets/logo/quer-klar.svg" alt="Logo Freunde des OvMG, klare Fassung">
+      <p class="lead einblenden">Standard ist die klare Fassung: das historische Turmzeichen als feine Linienzeichnung, daneben die neu gesetzte Wortmarke. Farbige Fassungen und die Kachel gibt es als Varianten – alle zum Herunterladen.</p>
+      <div class="einblenden" style="margin-top: 36px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap"><a class="knopf" href="#baukasten">Varianten ansehen</a><a class="knopf rand" href="assets/logo/freunde-ovmg-logo.zip" download>Logo-Paket laden (ZIP)</a></div>
     </div>
   </section>
 
@@ -126,13 +148,13 @@
       <div class="vergleich einblenden">
         <figure><img src="assets/logos/modern-schwarz.svg" alt="Bisherige Fassung"><figcaption><b>Bisher</b> Entwurf November</figcaption></figure>
         <span class="pfeil" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        <figure class="neu"><img src="assets/logo/quer-farbe.svg" alt="Überarbeitete Fassung"><figcaption><b>Neu</b> Ausarbeitung Dezember</figcaption></figure>
+        <figure class="neu"><img src="assets/logo/quer-klar.svg" alt="Überarbeitete Fassung"><figcaption><b>Neu</b> Ausarbeitung Dezember</figcaption></figure>
       </div>
       <ol class="aenderungen">
-        <li class="einblenden"><h3>Turm auf der Kachel</h3><p>Die feine Zeichnung steht weiß auf Dunkelblau. Das wirkt geschlossener, wie ein Siegel, und trägt auch auf Fotos.</p></li>
+        <li class="einblenden"><h3>Klar als Standard</h3><p>Feine Linien in Tinte, kein Farbblock: ruhig, zeitlos und auf jedem hellen Untergrund zu Hause.</p></li>
         <li class="einblenden"><h3>Zwei Strichstärken</h3><p>„Freunde des“ ruhig, „OvMG“ halbfett: Der Name der Schule bekommt das Gewicht, die Zeile liest sich schneller.</p></li>
-        <li class="einblenden"><h3>Farbe mit Bezug</h3><p>Dunkelblau und die ziegelrote Linie stammen aus der Website – und vom Ziegeldach des Hauses.</p></li>
-        <li class="einblenden"><h3>Für kleine Größen</h3><p>Linien werden in kleinen Fassungen kräftiger gezeichnet, fürs Favicon gibt es einen eigenen Ausschnitt mit dem Turm.</p></li>
+        <li class="einblenden"><h3>Kachel als Variante</h3><p>Weiß auf Dunkelblau oder Schwarz – wie ein Siegel, gut für Fotos, Plakate und das App-Symbol.</p></li>
+        <li class="einblenden"><h3>Für kleine Größen</h3><p>In kleinen Fassungen werden die Linien kräftiger gezeichnet, fürs Browser-Symbol gibt es einen eigenen Ausschnitt.</p></li>
       </ol>
     </div>
   </section>
@@ -141,23 +163,27 @@
     <div class="wrap">
       <div class="m-kopfzeile einblenden">
         <div><p class="ueber">Varianten</p><h2 class="titel">Eine Familie für jeden Zweck</h2></div>
-        <p class="lead">Alle Dateien als SVG – verlustfrei skalierbar, Schrift in Pfaden, also überall gleich. Ein Klick auf „SVG“ lädt die Datei.</p>
+        <p class="lead">Form, Fassung und Hintergrund wählen – auf dunklen Flächen zeigt der Baukasten automatisch die passende helle Fassung. Jede Datei gibt es als SVG und PNG.</p>
       </div>
-      <div class="varianten">
-        <div class="v s3 einblenden"><div class="flaeche"><img src="assets/logo/quer-farbe.svg" alt="Quer, Farbe"></div><div class="unten"><strong>Quer · Farbe</strong><a href="assets/logo/quer-farbe.svg" download>SVG</a></div></div>
-        <div class="v s3 blau einblenden"><div class="flaeche"><img src="assets/logo/quer-negativ.svg" alt="Quer, negativ auf Blau"></div><div class="unten"><strong>Quer · auf Dunkelblau</strong><a href="assets/logo/quer-negativ.svg" download>SVG</a></div></div>
-        <div class="v s3 einblenden"><div class="flaeche"><img src="assets/logo/quer-schwarz.svg" alt="Quer, Schwarz"></div><div class="unten"><strong>Quer · Schwarz</strong><a href="assets/logo/quer-schwarz.svg" download>SVG</a></div></div>
-        <div class="v s3 foto einblenden"><div class="flaeche"><img src="assets/logo/quer-weiss.svg" alt="Quer, Weiß auf Foto"></div><div class="unten"><strong>Quer · Weiß, auf Fotos</strong><a href="assets/logo/quer-weiss.svg" download>SVG</a></div></div>
-        <div class="v s2 einblenden"><div class="flaeche hoch"><img src="assets/logo/hoch-farbe.svg" alt="Hochformat"></div><div class="unten"><strong>Hochformat</strong><a href="assets/logo/hoch-farbe.svg" download>SVG</a></div></div>
-        <div class="v s2 einblenden"><div class="flaeche"><img src="assets/logo/kompakt-farbe.svg" alt="Kompakt" style="max-height: 56px"></div><div class="unten"><strong>Kompakt · Website-Kopf</strong><a href="assets/logo/kompakt-farbe.svg" download>SVG</a></div></div>
-        <div class="v s2 einblenden"><div class="flaeche"><img src="assets/logo/zeichen-farbe.svg" alt="Turmzeichen" style="max-height: 120px"></div><div class="unten"><strong>Turmzeichen</strong><a href="assets/logo/zeichen-farbe.svg" download>SVG</a></div></div>
-        <div class="v s6 einblenden"><div class="groessen">
-          <figure><img src="assets/logo/icon-farbe.svg" alt="" width="96" height="96">App-Icon 96 px</figure>
-          <figure><img src="assets/logo/icon-turm.svg" alt="" width="64" height="64">Ausschnitt 64 px</figure>
-          <figure><img src="assets/logo/favicon-turm.svg" alt="" width="32" height="32">Favicon 32 px</figure>
-          <figure><img src="assets/logo/favicon-turm.svg" alt="" width="16" height="16">16 px</figure>
-          <figure><img src="assets/logo/quer-farbe.svg" alt="" style="height: 30px">Mindestgröße quer: 30 px Höhe</figure>
-        </div><div class="unten"><strong>Kleine Größen</strong><span><a href="assets/logo/icon-turm.svg" download>App-Icon</a> · <a href="assets/logo/favicon-turm.svg" download>Favicon</a></span></div></div>
+      <div class="baukasten einblenden" id="baukasten">
+        <div class="bk-steuer">
+          <div><span>Form</span><div class="bk-wahl" data-gruppe="form"><button data-wert="quer" class="an">Quer</button><button data-wert="kompakt">Kompakt</button><button data-wert="hoch">Hoch</button><button data-wert="zeichen">Nur Turm</button></div></div>
+          <div><span>Fassung</span><div class="bk-wahl" data-gruppe="fassung"><button data-wert="klar" class="an">Klar</button><button data-wert="klar-blau">Klar Blau</button><button data-wert="farbe">Kachel Blau</button><button data-wert="schwarz">Kachel Tinte</button><button data-wert="blau">Einfarbig Blau</button></div></div>
+          <div><span>Hintergrund</span><div class="bk-wahl" data-gruppe="grund"><button data-wert="hell" class="an">Weiß</button><button data-wert="papier">Papier</button><button data-wert="dunkelblau">Dunkelblau</button><button data-wert="tinte">Dunkel</button><button data-wert="foto">Foto</button></div></div>
+        </div>
+        <div class="bk-buehne" data-grund="hell"><img id="bk-bild" src="assets/logo/quer-klar.svg" alt="Logo-Vorschau"></div>
+        <div class="bk-fuss"><code id="bk-datei">quer-klar</code><div><a class="knopf rand" id="bk-svg" href="assets/logo/quer-klar.svg" download>SVG</a><a class="knopf" id="bk-png" href="assets/logo/png/quer-klar.png" download>PNG</a></div></div>
+      </div>
+      <div class="v s6 einblenden" style="margin-top: 16px"><div class="groessen">
+          <figure><img src="assets/logo/icon-turm-tinte.svg" alt="" width="96" height="96">App-Icon Tinte</figure>
+          <figure><img src="assets/logo/icon-turm.svg" alt="" width="96" height="96">App-Icon Blau</figure>
+          <figure><img src="assets/logo/favicon-turm-tinte.svg" alt="" width="32" height="32">Favicon 32 px</figure>
+          <figure><img src="assets/logo/favicon-turm-tinte.svg" alt="" width="16" height="16">16 px</figure>
+          <figure><img src="assets/logo/kompakt-klar.svg" alt="" style="height: 30px">Mindesthöhe kompakt: 24 px</figure>
+        </div><div class="unten"><strong>Symbole für Browser und Handy</strong><span><a href="assets/logo/icon-turm-tinte.svg" download>App-Icon</a> · <a href="assets/logo/favicon-turm-tinte.svg" download>Favicon</a></span></div></div>
+      <div class="paket einblenden">
+        <div><h3>Das komplette Logo-Paket</h3><p>Alle 37 Dateien als SVG (für Druckerei, Website, Grafikprogramme) und PNG mit transparentem Hintergrund (für Word, PowerPoint, E-Mail), dazu eine kurze Anleitung.</p></div>
+        <a class="knopf hell" href="assets/logo/freunde-ovmg-logo.zip" download>ZIP laden · 1,5 MB</a>
       </div>
       <div class="hinweis-turm einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p style="margin:0">Die Turmzeichnung selbst ist nicht verändert – nur Farbe, Kachel und Linienstärke. So bleibt es das bekannte Zeichen der Schule, dessen Nutzung dem Verein zugesichert wurde.</p></div>
     </div>
@@ -193,11 +219,11 @@
         <a class="blatt einblenden" href="website/dokumente/beitrittserklaerung.pdf" aria-label="Beitrittserklärung als PDF öffnen"><div class="schirm"><iframe data-src="drucksachen/beitrittserklaerung.html" data-breite="794" title="Vorschau Beitrittserklärung" tabindex="-1" aria-hidden="true"></iframe><span class="klick"></span></div></a>
         <div class="stapel">
           <div class="tab einblenden">
-            <div class="tab-leiste"><span class="tab-reiter"><img src="assets/logo/favicon-turm.svg" alt="">Freunde des OvMG e.V.</span><span class="tab-reiter grau">Neuer Tab</span></div>
-            <div class="tab-inhalt"><img src="assets/logo/kompakt-farbe.svg" alt=""><span><i>Verein</i><i>Spenden</i><i>Kontakt</i></span></div>
+            <div class="tab-leiste"><span class="tab-reiter"><img src="assets/logo/favicon-turm-tinte.svg" alt="">Freunde des OvMG e.V.</span><span class="tab-reiter grau">Neuer Tab</span></div>
+            <div class="tab-inhalt"><img src="assets/logo/kompakt-klar.svg" alt=""><span><i>Verein</i><i>Spenden</i><i>Kontakt</i></span></div>
           </div>
           <div class="appraster einblenden">
-            <figure><img src="assets/logo/icon-turm.svg" alt="">OvMG</figure>
+            <figure><img src="assets/logo/icon-turm-tinte.svg" alt="">OvMG</figure>
             <figure><span class="leer"></span>&nbsp;</figure><figure><span class="leer"></span>&nbsp;</figure><figure><span class="leer"></span>&nbsp;</figure>
           </div>
           <div class="regeln">
@@ -219,5 +245,31 @@
   </footer>
 </div>
 <script src="assets/mappe.js"></script>
+<script>
+/* Logo-Baukasten: Form × Fassung × Hintergrund – auf dunklen Flächen automatisch die helle Gegenfassung */
+(function () {
+  var wahl = { form: 'quer', fassung: 'klar', grund: 'hell' };
+  var DUNKEL = { 'klar': 'klar-weiss', 'klar-blau': 'klar-weiss', 'farbe': 'negativ', 'schwarz': 'weiss', 'blau': 'negativ' };
+  var buehne = document.querySelector('.bk-buehne'), bild = document.getElementById('bk-bild');
+  function zeigen() {
+    var dunkel = wahl.grund === 'dunkelblau' || wahl.grund === 'tinte' || wahl.grund === 'foto';
+    var f = dunkel ? DUNKEL[wahl.fassung] : wahl.fassung;
+    if (dunkel && wahl.fassung === 'farbe' && wahl.grund !== 'dunkelblau') f = 'weiss';
+    var name = wahl.form + '-' + f;
+    bild.src = 'assets/logo/' + name + '.svg';
+    buehne.setAttribute('data-grund', wahl.grund);
+    document.getElementById('bk-datei').textContent = name + '.svg / .png';
+    document.getElementById('bk-svg').href = 'assets/logo/' + name + '.svg';
+    document.getElementById('bk-png').href = 'assets/logo/png/' + name + '.png';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.bk-wahl'), function (g) {
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      Array.prototype.forEach.call(g.children, function (c) { c.classList.toggle('an', c === b); });
+      wahl[g.getAttribute('data-gruppe')] = b.getAttribute('data-wert'); zeigen();
+    });
+  });
+})();
+</script>
 </body>
 </html>

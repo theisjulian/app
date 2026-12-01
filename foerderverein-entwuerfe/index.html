@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Entwurfsmappe · Neue Website der Freunde des OvMG e.V.</title>
 <script src="assets/zugang.js"></script>
-<link rel="icon" href="assets/logo/favicon-turm.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo/favicon-turm-tinte.svg" type="image/svg+xml">
 <link rel="preload" href="assets/schriften/jost-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/schriften/schriften.css">
 <link rel="stylesheet" href="assets/mappe.css">
@@ -93,14 +93,6 @@
   .neu-liste span { color: #4a5566; font-size: 15.5px; }
   @media (max-width: 860px) { .seiten, .neu-liste { grid-template-columns: 1fr; } }
 
-  /* Logo */
-  .logo-band { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: 16px; }
-  .logo-band .flaeche { border-radius: 20px; display: grid; place-items: center; padding: clamp(36px, 6vw, 72px); min-height: 300px; background: #fff; border: 1px solid var(--linie); }
-  .logo-band .flaeche.blau { background: var(--blau); border-color: var(--blau); }
-  .logo-band img { width: 100%; max-width: 520px; }
-  .logo-band .blau img { max-width: 160px; }
-  @media (max-width: 860px) { .logo-band { grid-template-columns: 1fr; } }
-
   /* Drucksachen */
   .druck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); }
   .druck article { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 28px; align-items: center; }
@@ -161,7 +153,7 @@
   .archiv summary span { color: var(--grau); font-size: 15px; }
   .archiv summary .plus { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linie); display: grid; place-items: center; flex: none; transition: transform .3s; }
   .archiv[open] summary .plus { transform: rotate(45deg); }
-  .archiv-inhalt { padding: 0 30px 30px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .archiv-inhalt { padding: 0 30px 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .archiv-inhalt a { display: block; text-decoration: none; border: 1px solid var(--linie); border-radius: 12px; overflow: hidden; transition: border-color .3s; }
   .archiv-inhalt a:hover { border-color: var(--blau); }
   .archiv-inhalt .schirm { position: relative; aspect-ratio: 16 / 11; overflow: hidden; background: #fafafa; filter: grayscale(1); opacity: .75; transition: filter .4s, opacity .4s; }
@@ -170,6 +162,42 @@
   .archiv-inhalt b { display: block; padding: 12px 14px; font-size: 14px; font-weight: 500; }
   .archiv-inhalt b small { display: block; color: var(--grau); font-weight: 400; font-size: 12.5px; }
   @media (max-width: 960px) { .archiv-inhalt { grid-template-columns: 1fr 1fr; } }
+
+  /* Logo-Wahl an der Vorschau */
+  .vorschau-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 28px; }
+  .vorschau-wahl > span { font: 500 11px/1 var(--titel); letter-spacing: .18em; text-transform: uppercase; color: var(--hellgrau); }
+  .vorschau-wahl .gruppe-w { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--papier); border-radius: 999px; }
+  .vorschau-wahl button { display: inline-flex; align-items: center; gap: 8px; font: 500 14px/1 var(--text); border: 0; background: none; padding: 8px 14px 8px 8px; border-radius: 999px; cursor: pointer; color: #4a5566; }
+  .vorschau-wahl button img { height: 22px; width: auto; }
+  .vorschau-wahl button.an { background: #fff; color: var(--tinte); box-shadow: 0 2px 8px -3px rgba(0,0,0,.25); }
+  .alt-hinweis { margin-top: 28px; display: flex; gap: 14px; align-items: flex-start; padding: 20px 24px; border-radius: 14px; background: var(--papier); color: #4a5566; font-size: 15px; }
+  .alt-hinweis svg { width: 22px; height: 22px; flex: none; color: var(--blau); margin-top: 1px; }
+  .alt-hinweis strong { color: var(--tinte); }
+  /* Logo-Band */
+  .logo-band { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .logo-band .flaeche { border-radius: 20px; display: grid; place-items: center; padding: clamp(28px, 4vw, 48px); min-height: 200px; background: #fff; border: 1px solid var(--linie); }
+  .logo-band .flaeche.gross { grid-column: 1 / -1; min-height: 320px; }
+  .logo-band .flaeche.gross img { max-width: 620px; }
+  .logo-band .flaeche.blau { background: #10284b; border-color: #10284b; }
+  .logo-band .flaeche.papier { background: var(--papier); }
+  .logo-band img { width: 100%; max-width: 340px; }
+  .logo-band small { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: var(--grau); }
+  .logo-band .blau small { color: rgba(255,255,255,.6); }
+  @media (max-width: 860px) { .logo-band { grid-template-columns: 1fr; } }
+  /* Fragebogen */
+  .fb { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .fb .blaetter { position: relative; padding: 0 40px 40px 0; }
+  .fb .blaetter .blatt + .blatt { position: absolute; right: 0; bottom: 0; width: 70%; transform: rotate(3deg); }
+  .fb ol { list-style: none; margin: 0 0 28px; padding: 0; counter-reset: f; }
+  .fb ol li { counter-increment: f; display: grid; grid-template-columns: 44px 1fr; gap: 6px; padding: 18px 0; border-top: 1px solid var(--linie); }
+  .fb ol li::before { content: counter(f); width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--ziegel); color: var(--ziegel); display: grid; place-items: center; font: 500 14px/1 var(--titel); }
+  .fb ol strong { display: block; font-weight: 600; }
+  .fb ol span { color: #4a5566; font-size: 15.5px; }
+  .fb .knoepfe { display: flex; flex-wrap: wrap; gap: 12px; }
+  @media (max-width: 960px) { .fb { grid-template-columns: 1fr; } .fb .blaetter { max-width: 420px; } }
+  /* Aufklappbereiche */
+  .klappe + .klappe { margin-top: 16px; }
+  .klappe-inhalt { padding: 0 30px 34px; }
 </style>
 </head>
 <body>
@@ -177,7 +205,7 @@
 <main id="anmelden">
   <div class="anm-bild"><img src="assets/bilder/turm.jpg" alt=""><p>Oskar-von-Miller-Gymnasium · Siegfriedstraße 22, München · Foto: Britta Mangold</p></div>
   <div class="anm-form">
-    <img class="marke" src="assets/logo/quer-farbe.svg" alt="Freunde des OvMG">
+    <img class="marke" src="assets/logo/quer-klar.svg" alt="Freunde des OvMG">
     <h1 class="titel serif">Entwürfe für die neue Website</h1>
     <p>Bitte geben Sie das Passwort ein, das Sie per E-Mail erhalten haben.</p>
     <form id="login-form" novalidate>
@@ -195,12 +223,12 @@
 <div id="inhalt">
   <header class="m-kopf">
     <div class="wrap">
-      <a class="m-marke" href="#"><img src="assets/logo/zeichen-farbe.svg" alt=""><span><strong>Freunde des OvMG e.V.</strong><small>Entwurfsmappe · Stand Dezember 2026</small></span></a>
+      <a class="m-marke" href="#"><img src="assets/logo/zeichen-klar.svg" alt=""><span><strong>Freunde des OvMG e.V.</strong><small>Entwurfsmappe · Stand Dezember 2026</small></span></a>
       <nav class="m-nav" aria-label="Abschnitte">
         <a class="optional" href="#website">Website</a>
-        <a class="optional" href="logo.html">Logo</a>
-        <a class="optional" href="#drucksachen">Drucksachen</a>
-        <a class="optional" href="#offen">Offene Punkte</a>
+        <a class="optional" href="#logo">Logo</a>
+        <a class="optional" href="#fragen">Fragen an den Vorstand</a>
+        <a class="optional" href="#archiv">Archiv</a>
         <button type="button" data-abmelden>Abmelden</button>
       </nav>
     </div>
@@ -211,7 +239,7 @@
     <div class="wrap einblenden">
       <p class="ueber">Entwurfsmappe · Dezember 2026</p>
       <h1 class="titel serif">Die Richtung steht: <em>Klassisch</em> und <em>Modern.</em></h1>
-      <p class="lead">Aus fünf Konzepten und fünf Logos ist eine Auswahl geworden. Hier ist sie ausgearbeitet – als fertig gestaltete Website, mit überarbeitetem Logo, neuer Beitrittserklärung und neu gesetzter Satzung.</p>
+      <p class="lead">Website „Klassisch“ und Logo „Modern“ – ausgearbeitet bis ins Detail. Alle übrigen Entwürfe liegen im Archiv am Ende der Seite.</p>
       <div class="knoepfe">
         <a class="knopf hell" href="website/index.html">Website ansehen</a>
         <a class="knopf rand" href="logo.html">Zum Logo</a>
@@ -220,70 +248,68 @@
     <span class="nachweis">Foto: Britta Mangold</span>
   </section>
 
-  <section class="m-abschnitt papier">
-    <div class="wrap">
-      <div class="m-kopfzeile einblenden">
-        <div><p class="ueber">Rückmeldung aus dem Vorstand</p><h2 class="titel serif">Entschieden und <em>bestätigt</em></h2></div>
-        <p class="lead">Danke für die Rückmeldung! Diese Punkte sind geklärt und in alle Entwürfe eingearbeitet.</p>
-      </div>
-      <div class="entscheid">
-        <article class="einblenden"><span class="haken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span class="gross">02</span><h3>Website „Klassisch“</h3><p>Serifenschrift, Dunkelblau und Ziegelrot, Tradition und Förderprojekte im Mittelpunkt.</p></article>
-        <article class="einblenden"><span class="haken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span class="gross">01</span><h3>Logo „Modern“</h3><p>Turmzeichen und Wortmarke – jetzt in Farbe und mit Fassungen für alle Größen.</p></article>
-        <article class="einblenden"><span class="haken"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span><span class="gross">§</span><h3>Inhalte bestätigt</h3><p>Neuer Vorstand, Bankverbindung und Mitgliedsbeiträge stimmen. Satzung und Beitrittserklärung liegen vor.</p></article>
-      </div>
-    </div>
-  </section>
-
   <section class="m-abschnitt" id="website">
     <div class="wrap">
       <div class="m-kopfzeile einblenden">
-        <div><p class="ueber">Die Website</p><h2 class="titel serif">„Klassisch“, <em>ausgearbeitet</em></h2></div>
-        <p class="lead">Aus dem Konzept ist eine vollständige Seite geworden: mit echten Inhalten aus der Satzung, ruhigen Bewegungen beim Scrollen und eigener Seite für Satzung und Impressum.</p>
+        <div><p class="ueber">Auswahl 1 · Die Website</p><h2 class="titel serif">„Klassisch“ als <em>One-Pager</em></h2></div>
+        <p class="lead">Eine durchgehende Seite zum Scrollen – mit Laufband, Rundgang durchs Haus, Chronik, häufigen Fragen und ruhigen, hochwertigen Bewegungen. Das Logo lässt sich direkt hier umschalten.</p>
+      </div>
+      <div class="vorschau-wahl einblenden">
+        <span>Logo in der Vorschau</span>
+        <div class="gruppe-w" id="logo-wahl">
+          <button type="button" class="an" data-logo="klar"><img src="assets/logo/zeichen-klar.svg" alt="">Klar</button>
+          <button type="button" data-logo="klar-blau"><img src="assets/logo/zeichen-klar-blau.svg" alt="">Klar Blau</button>
+          <button type="button" data-logo="kachel"><img src="assets/logo/zeichen-farbe.svg" alt="">Kachel Blau</button>
+          <button type="button" data-logo="kachel-tinte"><img src="assets/logo/zeichen-schwarz.svg" alt="">Kachel Tinte</button>
+        </div>
       </div>
       <div class="buehne einblenden">
         <div class="geraet desktop">
           <div class="leiste"><i></i><i></i><i></i><span>freunde-ovmg.de</span></div>
-          <div class="schirm"><iframe data-src="website/index.html?vorschau=1" data-breite="1440" title="Vorschau der Website am Computer" tabindex="-1" aria-hidden="true"></iframe><a class="klick" href="website/index.html" aria-label="Website öffnen"></a></div>
+          <div class="schirm"><iframe data-src="website/index.html?vorschau=1&amp;logo=klar" data-breite="1440" title="Vorschau der Website am Computer" tabindex="-1" aria-hidden="true"></iframe><a class="klick" href="website/index.html?logo=klar" aria-label="Website öffnen"></a></div>
         </div>
         <div class="geraet handy">
-          <div class="schirm"><iframe data-src="website/index.html?vorschau=1" data-breite="390" title="Vorschau der Website auf dem Handy" tabindex="-1" aria-hidden="true"></iframe><a class="klick" href="website/index.html" aria-label="Website öffnen"></a></div>
+          <div class="schirm"><iframe data-src="website/index.html?vorschau=1&amp;logo=klar" data-breite="390" title="Vorschau der Website auf dem Handy" tabindex="-1" aria-hidden="true"></iframe><a class="klick" href="website/index.html?logo=klar" aria-label="Website öffnen"></a></div>
         </div>
       </div>
       <div class="seiten">
-        <a class="seite-k einblenden" href="website/index.html"><strong>Startseite<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></strong><span>Verein, Haus, Förderung, Mitgliedschaft, Spenden und Kontakt auf einer Seite.</span></a>
-        <a class="seite-k einblenden" href="website/satzung.html"><strong>Satzung<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></strong><span>Wortgetreu, gut lesbar gesetzt, mit Inhaltsverzeichnis und PDF.</span></a>
-        <a class="seite-k einblenden" href="website/impressum.html"><strong>Impressum<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></strong><span>Alle Pflichtangaben für den Verein – zwei Angaben fehlen noch.</span></a>
+        <a class="seite-k einblenden" href="website/index.html" data-mit-logo><strong>Startseite<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></strong><span>Der One-Pager: Verein, Haus, Chronik, Förderung, Mitgliedschaft, Spenden, Fragen, Kontakt.</span></a>
+        <a class="seite-k einblenden" href="website/satzung.html" data-mit-logo><strong>Satzung<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></strong><span>Wortgetreu, gut lesbar gesetzt, mit Inhaltsverzeichnis und PDF.</span></a>
+        <a class="seite-k einblenden" href="website/impressum.html" data-mit-logo><strong>Impressum<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></strong><span>Pflichtangaben für den Verein, Gestaltung: Julian Theis.</span></a>
       </div>
       <ul class="neu-liste">
-        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Turmfoto im Rundbogen</strong><span>Das Titelbild zeigt den Uhrturm, eingefasst wie die Bögen des Hauses.</span></div></li>
-        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Inhalte aus der Satzung</strong><span>Förderbereiche, Gemeinnützigkeit und Ehrenamt – belegt statt Platzhalter.</span></div></li>
-        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Mitglied werden in drei Schritten</strong><span>Mit Download der neuen, am Computer ausfüllbaren Beitrittserklärung.</span></div></li>
-        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Spenden mit einem Klick</strong><span>IBAN kopieren oder den GiroCode mit der Banking-App scannen.</span></div></li>
-        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Bewegung mit Maß</strong><span>Bilder öffnen sich wie ein Vorhang, Fotos bewegen sich leicht beim Scrollen. Wer Bewegung ausgeschaltet hat, sieht eine ruhige Seite.</span></div></li>
-        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Für jedes Gerät</strong><span>Vom Handy bis zum großen Bildschirm, mit eigenem Menü für kleine Geräte.</span></div></li>
+        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Auftakt mit Wirkung</strong><span>Überschrift baut sich Zeile für Zeile auf, das Turmfoto öffnet sich im Rundbogen, das Siegel dreht sich langsam.</span></div></li>
+        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Rundgang durchs Haus</strong><span>Am Computer wandern acht Fotos beim Scrollen seitlich vorbei, auf dem Handy wischt man durch.</span></div></li>
+        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Spruch und Chronik</strong><span>„Pflege der Jugend …“ färbt sich Wort für Wort ein, die Zeitleiste wächst beim Lesen mit.</span></div></li>
+        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Zahlen, die hochzählen</strong><span>1912, 1990, 30 €, 100 % ehrenamtlich – auf dunkelblauem Band.</span></div></li>
+        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Häufige Fragen</strong><span>Beitrag, Kündigung, Mitgliederversammlung – zum Aufklappen, jeweils mit Verweis auf die Satzung.</span></div></li>
+        <li class="einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div><strong>Platz für eigene Projekte</strong><span>„Zuletzt gefördert“ ist vorbereitet und wird mit den Antworten aus dem Fragebogen gefüllt.</span></div></li>
       </ul>
+      <div class="alt-hinweis einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><p style="margin:0"><strong>Auch auf älteren Geräten sicher:</strong> Die Effekte schalten sich nur ein, wenn der Browser sie nachweislich beherrscht. Ältere Geräte, Sparmodus und die Einstellung „Bewegung reduzieren“ bekommen eine ruhige Seite – mit allen Inhalten, ohne dass etwas versteckt bleibt.</p></div>
     </div>
   </section>
 
   <section class="m-abschnitt papier" id="logo">
     <div class="wrap">
       <div class="m-kopfzeile einblenden">
-        <div><p class="ueber">Das Logo</p><h2 class="titel serif">„Modern“, <em>verfeinert</em></h2></div>
-        <p class="lead">Das historische Turmzeichen steht jetzt auf einer dunkelblauen Kachel, die Wortmarke ist neu gesetzt. Dazu gibt es Fassungen für Briefkopf, Website, App-Icon und Browser-Tab.</p>
+        <div><p class="ueber">Auswahl 2 · Das Logo</p><h2 class="titel serif">„Modern“, <em>klar</em> als Standard</h2></div>
+        <p class="lead">Feine Linien in Tinte, ohne Farbfläche – dazu Varianten in Blau, als Kachel und für dunkle Flächen. Alle Fassungen als SVG und PNG zum Herunterladen.</p>
       </div>
-      <div class="logo-band einblenden">
-        <div class="flaeche"><img src="assets/logo/quer-farbe.svg" alt="Logo quer in Farbe"></div>
-        <div class="flaeche blau"><img src="assets/logo/hoch-negativ.svg" alt="Logo hoch auf Dunkelblau" style="max-width: 240px"></div>
+      <div class="logo-band">
+        <div class="flaeche gross einblenden"><div><img src="assets/logo/quer-klar.svg" alt="Logo, klare Fassung"><small>Standard · klar</small></div></div>
+        <div class="flaeche einblenden"><div><img src="assets/logo/quer-klar-blau.svg" alt="Logo, klar in Blau"><small>Klar Blau</small></div></div>
+        <div class="flaeche papier einblenden"><div><img src="assets/logo/quer-farbe.svg" alt="Logo als Kachel"><small>Kachel Blau</small></div></div>
+        <div class="flaeche blau einblenden"><div><img src="assets/logo/quer-klar-weiss.svg" alt="Logo auf Dunkelblau"><small>auf dunklen Flächen</small></div></div>
       </div>
-      <div style="margin-top: 36px" class="einblenden"><a class="knopf" href="logo.html">Logo-Präsentation öffnen</a></div>
+      <div style="margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px" class="einblenden"><a class="knopf" href="logo.html">Logo-Präsentation und alle Varianten</a><a class="knopf rand" href="assets/logo/freunde-ovmg-logo.zip" download>Logo-Paket laden (ZIP, 1,5 MB)</a></div>
     </div>
   </section>
 
   <section class="m-abschnitt" id="drucksachen">
     <div class="wrap">
       <div class="m-kopfzeile einblenden">
-        <div><p class="ueber">Drucksachen</p><h2 class="titel serif">Beitrittserklärung und <em>Satzung</em></h2></div>
-        <p class="lead">Beide Dokumente im neuen Erscheinungsbild, mit dem Logo des Fördervereins statt des Schullogos. Ein Klick auf die Vorschau öffnet das PDF.</p>
+        <div><p class="ueber">Dazu gehörig</p><h2 class="titel serif">Beitrittserklärung und <em>Satzung</em></h2></div>
+        <p class="lead">Beide Dokumente im neuen Erscheinungsbild mit dem Vereinslogo. Ein Klick auf die Vorschau öffnet das PDF.</p>
       </div>
       <div class="druck">
         <article class="einblenden">
@@ -308,78 +334,60 @@
     </div>
   </section>
 
-  <section class="m-abschnitt papier" id="offen">
+  <section class="m-abschnitt papier" id="fragen">
     <div class="wrap">
       <div class="m-kopfzeile einblenden">
-        <div><p class="ueber">Offene Punkte</p><h2 class="titel serif">Was wir noch <em>klären</em></h2></div>
-        <p class="lead">Die meisten Punkte lassen sich bei einem gemeinsamen Termin in einer halben Stunde erledigen. Gelb markierte Stellen auf der Website sind Platzhalter.</p>
+        <div><p class="ueber">Für die nächste Runde</p><h2 class="titel serif">Fragen an den <em>Vorstand</em></h2></div>
+        <p class="lead">Ein zweiseitiger Fragebogen, am Computer ausfüllbar. Er sammelt alles, was für die fertige Seite noch fehlt – vor allem zwei, drei konkrete Förderprojekte.</p>
       </div>
-      <div class="offen-raster">
-        <div class="gruppe einblenden"><h3>Texte und Angaben <span class="zahl">6</span></h3><ul>
-          <li><i></i><div><strong>Texte gemeinsam durchgehen</strong><span>Vor allem „Der Verein“ und „Was wir fördern“.</span></div></li>
-          <li><i></i><div><strong>Gründungsjahr</strong><span>Die Satzung nennt die Gründungsversammlung am 8. November 1990, die bisherige Website „seit 1991“ (Eintragung?). Auf der neuen Seite steht 1990.</span></div></li>
-          <li><i></i><div><strong>Ganztagsbetreuung</strong><span>Laut Satzung ein Hauptzweck des Vereins. Ist das noch aktuell?</span></div></li>
-          <li><i></i><div><strong>Jahr der Generalsanierung</strong><span>Für den Abschnitt „Damals und heute“.</span></div></li>
-          <li><i></i><div><strong>E-Mail-Adresse</strong><span>Bleibt vorstand@freunde-ovmg.de?</span></div></li>
-          <li><i></i><div><strong>Konkrete Förderbeispiele</strong><span>Zwei, drei Projekte der letzten Jahre machen die Seite lebendig.</span></div></li>
-        </ul></div>
-        <div class="gruppe einblenden"><h3>Vorstand und Satzung <span class="zahl">3</span></h3><ul>
-          <li><i></i><div><strong>Schriftführer</strong><span>Die Satzung sieht vier Vorstandsämter vor (§ 5 Abs. 1), genannt sind drei. Gibt es eine Schriftführerin oder einen Schriftführer?</span></div></li>
-          <li><i></i><div><strong>Stellvertretung</strong><span>Die alte Beitrittserklärung nennt „Dr. Stefan Ring“, die Mail „Maximilian Ring“. Übernommen ist Maximilian Ring.</span></div></li>
-          <li><i></i><div><strong>Kleinigkeiten in der Satzung</strong><span>Fehlende Punkte in § 3 Abs. 2 und 3, „z B“ in § 5 Abs. 6, ein Komma in § 5 Abs. 7. Wortgetreu übernommen – bei der nächsten Satzungsänderung korrigieren. Nur „Abs. l“ (kleines L) ist zu „Abs. 1“ korrigiert.</span></div></li>
-        </ul></div>
-        <div class="gruppe einblenden"><h3>Rechtliches <span class="zahl">4</span></h3><ul>
-          <li><i></i><div><strong>Telefonnummer fürs Impressum</strong><span>Neben der E-Mail ist ein zweiter, schneller Kontaktweg nötig.</span></div></li>
-          <li><i></i><div><strong>Datenschutzerklärung</strong><span>Muss noch erstellt werden, am besten nach dem Aufbau in WordPress.</span></div></li>
-          <li><i></i><div><strong>Fotos von Britta Mangold</strong><span>Nutzung voraussichtlich möglich – bitte kurz schriftlich bestätigen lassen.</span></div></li>
-          <li><i></i><div><strong>Turmzeichen</strong><span>Zusage liegt vor; eine kurze Bestätigung durch die Schulleitung schadet nicht.</span></div></li>
-        </ul></div>
-        <div class="gruppe einblenden"><h3>Fotos <span class="zahl">1</span></h3><ul>
-          <li><i></i><div><strong>Eigene Fotos aus dem Schulleben</strong><span>Für „Was wir fördern“ ideal: Veranstaltungen, Anschaffungen, Projekte. Bei Personen bitte an die Einwilligung denken.</span></div></li>
-          <li class="erl"><i></i><div><strong>Titelbild</strong><span>Erledigt: Turmfoto statt Portal, auf der Website und in dieser Mappe.</span></div></li>
-        </ul></div>
+      <div class="fb">
+        <div class="blaetter einblenden">
+          <a class="blatt" href="drucksachen/fragebogen.pdf" aria-label="Fragebogen als PDF öffnen"><div class="schirm"><iframe data-src="drucksachen/fragebogen.html" data-breite="794" title="Vorschau Fragebogen" tabindex="-1" aria-hidden="true"></iframe><span class="klick"></span></div></a>
+        </div>
+        <div class="einblenden">
+          <ol>
+            <li><div><strong>Zwei bis drei Förderprojekte</strong><span>Was wurde gefördert, wann, was wurde dadurch möglich? Dazu: Gibt es ein Foto, oder nehmen wir ein Symbolbild? Auf der Website erscheinen sie unter „Zuletzt gefördert“.</span></div></li>
+            <li><div><strong>Daten für Chronik und „Damals und heute“</strong><span>Jahr der Generalsanierung, Jahr der Umbenennung in Oskar-von-Miller-Gymnasium, Gründungsjahr 1990 oder 1991.</span></div></li>
+            <li><div><strong>Vorstand und Satzung</strong><span>Schriftführer/in, Schreibweise der Stellvertretung, ob die Ganztagsbetreuung noch aktuell ist.</span></div></li>
+            <li><div><strong>Impressum und Rechte</strong><span>Telefonnummer, E-Mail-Adresse, Zustimmung von Britta Mangold, Bestätigung zum Turmzeichen, Quelle des alten Schulhaus-Fotos.</span></div></li>
+          </ol>
+          <div class="knoepfe"><a class="knopf" href="drucksachen/fragebogen.pdf" download>Fragebogen laden (PDF)</a></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="m-abschnitt" id="weiter">
+  <section class="m-abschnitt" id="archiv" style="padding-top: clamp(64px, 8vw, 112px)">
     <div class="wrap">
-      <div class="m-kopfzeile einblenden">
-        <div><p class="ueber">Nächste Schritte</p><h2 class="titel serif">Vom Entwurf zur <em>fertigen Seite</em></h2></div>
-        <p class="lead">Konzept und Logo stehen. Sobald die offenen Punkte geklärt sind und die Zugänge vorliegen, kann die Seite in wenigen Wochen online gehen.</p>
-      </div>
-      <ol class="schritte">
-        <li class="fertig einblenden"><h3>Auswählen</h3><p>Konzept „Klassisch“ und Logo „Modern“ sind gewählt.</p></li>
-        <li class="einblenden"><h3>Bestätigen</h3><p>Texte durchgehen, offene Punkte klären.</p></li>
-        <li class="einblenden"><h3>Umsetzen</h3><p>Aufbau in WordPress, inklusive Impressum und Datenschutz.</p></li>
-        <li class="einblenden"><h3>Starten</h3><p>Die neue Seite geht unter freunde-ovmg.de online.</p></li>
-      </ol>
-
-      <div class="zugaenge">
-        <div class="zugaenge-kopf einblenden">
-          <h3>Zugänge für die Umsetzung</h3>
-          <p>Damit ich die neue Seite in der bestehenden WordPress-Installation aufbauen kann, brauche ich folgende Zugänge. Die bisherige Seite sichere ich vor dem Umbau vollständig.</p>
+      <details class="archiv klappe einblenden">
+        <summary><div><strong>Umsetzung: nächste Schritte und Zugänge</strong><span>Was nach der Abstimmung passiert und welche Zugänge für WordPress nötig sind.</span></div><span class="plus" aria-hidden="true">+</span></summary>
+        <div class="klappe-inhalt">
+          <ol class="schritte">
+            <li class="fertig"><h3>Auswählen</h3><p>Konzept „Klassisch“ und Logo „Modern“ sind gewählt.</p></li>
+            <li><h3>Bestätigen</h3><p>Fragebogen ausfüllen, Texte gemeinsam durchgehen.</p></li>
+            <li><h3>Umsetzen</h3><p>Aufbau in WordPress, inklusive Impressum und Datenschutz.</p></li>
+            <li><h3>Starten</h3><p>Die neue Seite geht unter freunde-ovmg.de online.</p></li>
+          </ol>
+          <div class="zugaenge" style="margin-top: 56px">
+            <div class="zugaenge-kopf"><h3>Zugänge für die Umsetzung</h3><p>Damit ich die neue Seite in der bestehenden WordPress-Installation aufbauen kann, brauche ich folgende Zugänge. Die bisherige Seite sichere ich vor dem Umbau vollständig.</p></div>
+            <div class="zugang-raster">
+              <article class="zugang"><h4>WordPress</h4><p>Ein eigenes Benutzerkonto mit der Rolle <strong>Administrator</strong> – am einfachsten im Dashboard unter <code>Benutzer → Neu hinzufügen</code>.</p><p class="wichtig">Anmeldung meist unter freunde-ovmg.de/wp-admin</p></article>
+              <article class="zugang"><h4>Hosting</h4><p>Name des Anbieters, bei dem die Seite liegt, und ein Zugang zum Kundenbereich – für Sicherung, Updates und technische Einstellungen.</p><p class="wichtig">alternativ: FTP- und Datenbankzugang</p></article>
+              <article class="zugang"><h4>Domain</h4><p>Wer verwaltet freunde-ovmg.de? Nur nötig, falls an Domain oder Weiterleitungen etwas geändert werden muss.</p><p class="wichtig">E-Mail-Adressen bleiben unverändert</p></article>
+            </div>
+            <div class="sicher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><strong>Zugangsdaten bitte nicht per E-Mail schicken</strong><p>Am besten persönlich oder telefonisch übergeben. Für WordPress ist ein eigenes Konto besser als ein geteiltes Passwort – es lässt sich nach dem Projekt einfach wieder entfernen.</p></div></div>
+          </div>
         </div>
-        <div class="zugang-raster">
-          <article class="zugang einblenden"><h4>WordPress</h4><p>Ein eigenes Benutzerkonto mit der Rolle <strong>Administrator</strong> – am einfachsten im Dashboard unter <code>Benutzer → Neu hinzufügen</code>.</p><p class="wichtig">Anmeldung meist unter freunde-ovmg.de/wp-admin</p></article>
-          <article class="zugang einblenden"><h4>Hosting</h4><p>Name des Anbieters, bei dem die Seite liegt, und ein Zugang zum Kundenbereich – für Sicherung, Updates und technische Einstellungen.</p><p class="wichtig">alternativ: FTP- und Datenbankzugang</p></article>
-          <article class="zugang einblenden"><h4>Domain</h4><p>Wer verwaltet freunde-ovmg.de? Nur nötig, falls an Domain oder Weiterleitungen etwas geändert werden muss.</p><p class="wichtig">E-Mail-Adressen bleiben unverändert</p></article>
-        </div>
-        <div class="sicher einblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><div><strong>Zugangsdaten bitte nicht per E-Mail schicken</strong><p>Am besten persönlich oder telefonisch übergeben. Für WordPress ist ein eigenes Konto besser als ein geteiltes Passwort – es lässt sich nach dem Projekt einfach wieder entfernen.</p></div></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="m-abschnitt papier" style="padding-top: clamp(56px, 7vw, 96px)">
-    <div class="wrap">
-      <details class="archiv einblenden">
-        <summary><div><strong>Zurückgestellte Entwürfe</strong><span>Die übrigen vier Konzepte und Logo-Varianten bleiben zum Nachschlagen erhalten.</span></div><span class="plus" aria-hidden="true">+</span></summary>
+      </details>
+      <details class="archiv klappe einblenden">
+        <summary><div><strong>Archiv: zurückgestellte Entwürfe</strong><span>Die ersten fünf Konzepte und die erste Logo-Präsentation bleiben zum Nachschlagen erhalten.</span></div><span class="plus" aria-hidden="true">+</span></summary>
         <div class="archiv-inhalt">
           <a href="konzepte/one-pager.html"><div class="schirm"><iframe data-src="konzepte/one-pager.html?vorschau=1" data-breite="1440" title="One-Pager" tabindex="-1" aria-hidden="true"></iframe></div><b>01 One-Pager<small>Konzept</small></b></a>
+          <a href="konzepte/klassisch.html"><div class="schirm"><iframe data-src="konzepte/klassisch.html?vorschau=1" data-breite="1440" title="Klassisch, erster Entwurf" tabindex="-1" aria-hidden="true"></iframe></div><b>02 Klassisch<small>erster Entwurf</small></b></a>
           <a href="konzepte/mitmachen.html"><div class="schirm"><iframe data-src="konzepte/mitmachen.html?vorschau=1" data-breite="1440" title="Mitmachen" tabindex="-1" aria-hidden="true"></iframe></div><b>03 Mitmachen<small>Konzept</small></b></a>
           <a href="konzepte/bildstark.html"><div class="schirm"><iframe data-src="konzepte/bildstark.html?vorschau=1" data-breite="1440" title="Bildstark" tabindex="-1" aria-hidden="true"></iframe></div><b>04 Bildstark<small>Konzept</small></b></a>
           <a href="konzepte/geschichte.html"><div class="schirm"><iframe data-src="konzepte/geschichte.html?vorschau=1" data-breite="1440" title="Damals und heute" tabindex="-1" aria-hidden="true"></iframe></div><b>05 Damals &amp; heute<small>Konzept</small></b></a>
-          <a href="logos.html"><div class="logo-vorschau"><img src="assets/logos/familie-schwarz.svg" alt=""></div><b>Logo-Varianten 02–05<small>erste Präsentation</small></b></a>
+          <a href="logos.html"><div class="logo-vorschau"><img src="assets/logos/familie-schwarz.svg" alt=""></div><b>Logo-Varianten 01–05<small>erste Präsentation</small></b></a>
         </div>
       </details>
     </div>
@@ -387,12 +395,28 @@
 
   <footer class="m-fuss">
     <div class="wrap">
-      <img src="assets/logo/quer-negativ.svg" alt="Freunde des OvMG e.V.">
+      <img src="assets/logo/quer-klar-weiss.svg" alt="Freunde des OvMG e.V.">
       <span>Entwurfsmappe · Stand Dezember 2026 · nur zur internen Abstimmung · Gestaltung: Julian Theis</span>
     </div>
   </footer>
 </div>
 
 <script src="assets/mappe.js"></script>
+<script>
+/* Logo der Website-Vorschau umschalten */
+(function () {
+  var wahl = document.getElementById('logo-wahl'); if (!wahl) return;
+  wahl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var id = b.getAttribute('data-logo');
+    Array.prototype.forEach.call(wahl.children, function (c) { c.classList.toggle('an', c === b); });
+    document.querySelectorAll('#website iframe').forEach(function (f) {
+      var neu = 'website/index.html?vorschau=1&logo=' + id;
+      f.setAttribute('data-src', neu); if (f.getAttribute('src')) f.setAttribute('src', neu);
+    });
+    document.querySelectorAll('#website .klick, #website [data-mit-logo]').forEach(function (a) { a.href = a.getAttribute('href').split('?')[0] + '?logo=' + id; });
+  });
+})();
+</script>
 </body>
 </html>

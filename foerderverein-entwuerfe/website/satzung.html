@@ -6,9 +6,26 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Satzung · Freunde des OvMG e.V.</title>
 <meta name="description" content="Satzung des Vereins der Freunde des Oskar-von-Miller-Gymnasiums e.V. in der Fassung vom 7. April 2016.">
-<script>document.documentElement.className += ' js';</script>
+<meta name="theme-color" content="#ffffff">
+<script>
+/* Effekte nur einschalten, wenn der Browser alles Nötige kann – sonst bleibt die Seite ruhig und vollständig sichtbar. */
+(function (d, w) {
+  var h = d.documentElement, n = w.navigator || {};
+  var cs = w.CSS && w.CSS.supports;
+  var kann = 'IntersectionObserver' in w && 'requestAnimationFrame' in w && 'classList' in h && !!cs &&
+    (w.CSS.supports('clip-path', 'inset(0 0 0 0)') || w.CSS.supports('-webkit-clip-path', 'inset(0 0 0 0)')) &&
+    w.CSS.supports('(--a: 0)') && typeof NodeList !== 'undefined' && 'forEach' in NodeList.prototype;
+  var ruhig = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (kann && !ruhig) {
+    h.className += ' bewegung';
+    /* Sicherheitsnetz: Meldet sich das Skript nicht, wird alles sofort sichtbar. */
+    setTimeout(function () { if (!/\bbereit\b/.test(h.className)) h.className = h.className.replace(/\bbewegung\b/, ''); }, 2500);
+  }
+  if ((n.connection && n.connection.saveData) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2)) h.className += ' sparsam';
+})(document, window);
+</script>
 <script src="../assets/zugang.js"></script>
-<link rel="icon" href="../assets/logo/favicon-turm.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/logo/favicon-turm-tinte.svg" type="image/svg+xml" data-logo="favicon">
 <link rel="preload" href="../assets/schriften/source-serif-4-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/schriften/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/schriften/schriften.css">
@@ -19,7 +36,7 @@
 
 <header class="kopf">
   <div class="wrap">
-    <a class="marke" href="index.html" aria-label="Freunde des OvMG – zum Seitenanfang"><img src="../assets/logo/kompakt-farbe.svg" alt="Freunde des OvMG" width="250" height="52"></a>
+    <a class="marke" href="index.html" aria-label="Freunde des OvMG – zum Seitenanfang"><img src="../assets/logo/kompakt-klar.svg" alt="Freunde des OvMG" height="48" data-logo="kopf"></a>
     <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="menue"><span class="striche" aria-hidden="true"><i></i><i></i><i></i></span><span>Menü</span></button>
     <nav class="menue" id="menue" aria-label="Hauptmenü">
       <a href="index.html#verein">Verein</a>
@@ -41,7 +58,7 @@
       <p>Amtsgericht München VR 13730 · Fassung vom 7. April 2016</p>
     </div>
     <div class="knoepfe">
-      <a class="knopf" href="dokumente/satzung.pdf" download><svg class="runter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Als PDF laden</a>
+      <a class="knopf" href="dokumente/satzung.pdf" download><svg class="runter vorn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg>Als PDF laden</a>
     </div>
   </div>
 </section>
@@ -67,7 +84,7 @@
 <footer class="fuss">
   <div class="wrap">
     <div class="fuss-oben">
-      <div><img src="../assets/logo/quer-negativ.svg" alt="Freunde des OvMG – Förderverein Oskar-von-Miller-Gymnasium" width="420" height="62"><p>Verein der Freunde des Oskar-von-Miller-Gymnasiums e.V. – gemeinnützig und ehrenamtlich geführt.</p></div>
+      <div><img src="../assets/logo/quer-klar-weiss.svg" alt="Freunde des OvMG – Förderverein Oskar-von-Miller-Gymnasium" height="62" data-logo="fuss"><p>Verein der Freunde des Oskar-von-Miller-Gymnasiums e.V. – gemeinnützig und ehrenamtlich geführt.</p></div>
       <div><h3>Verein</h3><ul><li><a href="index.html#verein">Über uns</a></li><li><a href="index.html#mitglied">Mitglied werden</a></li><li><a href="index.html#spenden">Spenden</a></li><li><a href="satzung.html">Satzung</a></li></ul></div>
       <div><h3>Service</h3><ul><li><a href="dokumente/beitrittserklaerung.pdf" download>Beitrittserklärung (PDF)</a></li><li><a href="dokumente/satzung.pdf" download>Satzung (PDF)</a></li><li><a href="impressum.html">Impressum</a></li><li><a href="#">Datenschutz</a></li></ul></div>
     </div>
@@ -75,12 +92,18 @@
   </div>
 </footer>
 
+<button class="hoch" type="button" aria-label="Nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+
 <nav class="entwurf" aria-label="Entwurfsmappe">
   <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="lang">Entwurfsmappe</span></a>
   <span class="trenner"></span>
   <a href="index.html">Startseite</a>
   <a class="an" href="satzung.html" aria-current="page">Satzung</a>
-  <a href="../logo.html">Logo</a>
+  <span class="trenner"></span>
+  <span class="logo-wahl" style="position: relative; padding: 0">
+    <button type="button" aria-expanded="false" aria-controls="logo-menue" data-logo-knopf><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17V9l4-3 4 3v8"/></svg>Logo</button>
+    <div class="logo-menue" id="logo-menue"><p>Logo-Variante wählen</p></div>
+  </span>
 </nav>
 <div class="toast" role="status" aria-live="polite"></div>
 
