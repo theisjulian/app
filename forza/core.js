@@ -18,8 +18,8 @@
   const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   F.WD = WD; F.MON = MON;
   F.dparse = (s) => new Date(s + 'T12:00:00');
-  F.dlabel = (s) => { const d = F.dparse(s); return `${WD[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()].slice(0, 3)}.`; };
-  F.dshort = (s) => `${s.slice(8, 10)}.${s.slice(5, 7)}.`;
+  F.dlabel = (s) => { const d = F.dparse(s); if (!s || isNaN(d)) return ''; return `${WD[d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()].slice(0, 3)}.`; };
+  F.dshort = (s) => (s ? `${s.slice(8, 10)}.${s.slice(5, 7)}.` : '');
   F.addDays = (s, n) => { const d = F.dparse(s); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   F.toast = (m, ms = 2600) => { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('act'); t.classList.add('show'); clearTimeout(F._tt); F._tt = setTimeout(() => t.classList.remove('show'), ms); };
   /* Hinweis mit einer Aktion (z. B. „Rückgängig“), verschwindet nach 4,5 s */
