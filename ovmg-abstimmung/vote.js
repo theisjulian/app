@@ -70,6 +70,8 @@ const MSG = {
 const waitMsg = (type, ms) => new Promise(res => { const t = setTimeout(res, ms); addEventListener('message', function h(e) { if (e.source === frame.contentWindow && e.data && e.data.type === type) { clearTimeout(t); removeEventListener('message', h); res() } }) });
 
 async function open(code) {
+  /* Schalter „Abstimmung aktiv (Schulgemeinschaft)“ aus (data-ab="aus", gesetzt beim Veröffentlichen): Codes öffnen nichts, die Datenbank wird nicht gefragt */
+  if (document.documentElement.dataset.ab === 'aus') { busyOff(); return }
   if (busy) return; CODE = norm(code);
   if (CODE.length < 8) { fail(MSG.short); return }
   if (!supported()) { fail(MSG.browser); return }
