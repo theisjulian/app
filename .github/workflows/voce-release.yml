@@ -12,9 +12,14 @@ concurrency:
   group: voce-release
   cancel-in-progress: false
 jobs:
-  release:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 120
+    outputs:
+      version: ${{ steps.req.outputs.version }}
+      tag: ${{ steps.req.outputs.tag }}
+      dry: ${{ steps.req.outputs.dry }}
+      signed: ${{ steps.req.outputs.signed }}
     steps:
       - name: Website-Repository holen
         uses: actions/checkout@v4
@@ -25,6 +30,9 @@ jobs:
           f=site/release/voce.json
           for k in version tag ref; do echo "$k=$(jq -r .$k $f)" >> "$GITHUB_OUTPUT"; done
           echo "dry=$(jq -r '.dry // false' $f)" >> "$GITHUB_OUTPUT"
+          echo "signed=$HAS_DEVID" >> "$GITHUB_OUTPUT"
+        env:
+          HAS_DEVID: ${{ secrets.APPLE_DEVID_P12 != '' }}
       - name: Quellcode holen (privat)
         uses: actions/checkout@v4
         with:
@@ -53,7 +61,72 @@ jobs:
           RC: /tmp/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign
           HFSPLUS: /tmp/ldh/build/hfs/hfsplus
           DMGTOOL: /tmp/ldh/build/dmg/dmg
-        run: bash q/voce/tools/ci-build.sh || { tail -60 /tmp/build.log; exit 1; }
+          # Developer ID + Notarisierung (theis-quelle/tools/mac-sign.sh); fehlen die Secrets, wird wie bisher ad-hoc signiert
+          APPLE_DEVID_P12: ${{ secrets.APPLE_DEVID_P12 }}
+          APPLE_DEVID_P12_PASSWORD: ${{ secrets.APPLE_DEVID_P12_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: bash q/voce/tools/ci-build.sh || { grep -v -i "password\|BEGIN" /tmp/build.log | tail -60; exit 1; }
+      - name: Signatur-Protokoll
+        if: always()
+        run: grep "\[mac-sign\]" /tmp/build.log || true
+      - uses: actions/upload-artifact@v4
+        with: { name: voce-out, path: /tmp/out, retention-days: 3 }
+
+  # Prüfung auf einem echten Mac: Signatur, Gatekeeper, geheftetes Ticket, App startet. Erst danach wird veröffentlicht.
+  verify:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: voce-out, path: out }
+      - name: Prüfen
+        env: { SIGNED: '${{ needs.build.outputs.signed }}' }
+        run: |
+          set -euo pipefail
+          sw_vers; fail=0
+          for N in Voce-Mac Voce-Mac-Intel; do
+            echo "::group::$N"
+            M=$(mktemp -d); hdiutil attach -nobrowse -readonly -mountpoint "$M" "out/$N.dmg" >/dev/null
+            ls -la "$M"
+            codesign --verify --deep --strict --verbose=2 "$M/Voce.app" || fail=1
+            if [ "$SIGNED" = true ]; then
+              codesign -dvv "$M/Voce.app" 2>&1 | grep -E "Authority|TeamIdentifier|flags|Timestamp" || true
+              spctl -a -vv -t exec "$M/Voce.app" 2>&1 | tee /tmp/spctl.txt; grep -q "accepted" /tmp/spctl.txt && grep -q "Notarized Developer ID" /tmp/spctl.txt || fail=1
+              spctl -a -vv -t open --context context:primary-signature "out/$N.dmg" || fail=1
+              xcrun stapler validate "$M/Voce.app" || fail=1
+              xcrun stapler validate "out/$N.dmg" || fail=1
+              codesign -d --entitlements - "$M/Voce.app/Contents/Frameworks/Voce Helper (Renderer).app" 2>/dev/null | grep -q allow-jit || { echo "Entitlements fehlen beim Renderer"; fail=1; }
+            fi
+            # Startprobe: läuft Voce 20 Sekunden ohne Absturz? (Intel-Fassung über Rosetta, falls vorhanden)
+            T=$(mktemp -d); cp -R "$M/Voce.app" "$T/"; hdiutil detach "$M" >/dev/null
+            if [ "$N" = Voce-Mac-Intel ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then echo "Rosetta fehlt – Startprobe Intel übersprungen"; else
+              "$T/Voce.app/Contents/MacOS/Voce" >/tmp/run.log 2>&1 & P=$!; sleep 20
+              if kill -0 $P 2>/dev/null; then echo "Startprobe OK"; kill $P; sleep 2; kill -9 $P 2>/dev/null || true; else echo "::error::$N ist beim Start beendet"; tail -30 /tmp/run.log; fail=1; fi
+            fi
+            echo "::endgroup::"
+          done
+          [ $fail = 0 ] || { echo "::error::Prüfung auf dem Mac fehlgeschlagen – nichts wird veröffentlicht"; exit 1; }
+
+  publish:
+    needs: [build, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Website-Repository holen
+        uses: actions/checkout@v4
+        with: { path: site }
+      - uses: actions/download-artifact@v4
+        with: { name: voce-out, path: /tmp/out }
+      - name: Auftrag übernehmen
+        id: req
+        run: |
+          echo "version=${{ needs.build.outputs.version }}" >> "$GITHUB_OUTPUT"
+          echo "tag=${{ needs.build.outputs.tag }}" >> "$GITHUB_OUTPUT"
+          echo "dry=${{ needs.build.outputs.dry }}" >> "$GITHUB_OUTPUT"
+          echo "signed=${{ needs.build.outputs.signed }}" >> "$GITHUB_OUTPUT"
       - name: Probelauf – nur in einen verborgenen Entwurf (nichts wird veröffentlicht)
         if: steps.req.outputs.dry == 'true'
         env: { GH_TOKEN: '${{ github.token }}' }
