@@ -1,7 +1,8 @@
 {
  "version": "2.0.4",
  "tag": "2.0",
- "ref": "53be17f569c86cd4065062a8d1df3fdb12546f2b",
+ "ref": "d57a02a915f00cf7b2b99d0f635afca6a8162307",
  "dry": true,
- "notes": "Voce 2.0.4: jetzt von Apple geprüft (notarisiert) – öffnet am Mac ohne Warnung. Seit 2.0.3: Bewertungsbögen wahlweise im Design ISB, „Klar“ oder „Ruhig“, Prüfungen per Rechtsklick bearbeiten oder löschen; seit 2.0.2: „Typische Fehler markieren“, Speichern mit Cmd/Strg+S, dunkles App-Icon. Voraussetzung am Mac ist macOS 13 Ventura oder neuer – auf älteren Macs bitte Voce 1.10.0 weiter verwenden (theisapps.de/voce). Ihre Klassen und Prüfungen bleiben beim Update erhalten."
+ "notes": "Voce 2.0.4: jetzt von Apple geprüft (notarisiert) – öffnet am Mac ohne Warnung. Seit 2.0.3: Bewertungsbögen wahlweise im Design ISB, „Klar“ oder „Ruhig“, Prüfungen per Rechtsklick bearbeiten oder löschen; seit 2.0.2: „Typische Fehler markieren“, Speichern mit Cmd/Strg+S, dunkles App-Icon. Voraussetzung am Mac ist macOS 13 Ventura oder neuer – auf älteren Macs bitte Voce 1.10.0 weiter verwenden (theisapps.de/voce). Ihre Klassen und Prüfungen bleiben beim Update erhalten.",
+ "lauf": 2
 }
