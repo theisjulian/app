@@ -1,0 +1,75 @@
+# Voce für den Mac App Store: baut die App-Store-Fassung (Sandbox, Universal) auf einem Mac, signiert sie mit Apple Distribution
+# und lädt sie zu App Store Connect hoch (danach in TestFlight). Ausgelöst durch eine Änderung an release/voce-mas.json.
+# Veröffentlicht wird im App Store erst, wenn Julian in App Store Connect „Zur Prüfung hinzufügen“ klickt.
+name: Voce App Store
+on:
+  push:
+    branches: [main]
+    paths: ['release/voce-mas.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: voce-mas
+  cancel-in-progress: false
+jobs:
+  mas:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - name: Website-Repository holen
+        uses: actions/checkout@v4
+        with: { path: site }
+      - name: Auftrag lesen
+        id: req
+        run: |
+          f=site/release/voce-mas.json
+          for k in version ref; do echo "$k=$(jq -r .$k $f)" >> "$GITHUB_OUTPUT"; done
+          echo "upload=$(jq -r '.upload // false' $f)" >> "$GITHUB_OUTPUT"
+          echo "build=$((100 + ${{ github.run_number }}))" >> "$GITHUB_OUTPUT"
+      - name: Quellcode holen (privat)
+        uses: actions/checkout@v4
+        with:
+          repository: theisjulian/theis-quelle
+          ref: ${{ steps.req.outputs.ref }}
+          token: ${{ secrets.QUELLE_TOKEN }}
+          path: q
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Werkzeuge
+        run: |
+          npm i -g -s @electron/packager@20.3.0
+          cd q/voce/tools/mas && npm init -y >/dev/null && npm i -s @electron/osx-sign@2.7.2 @electron/universal@3.0.6
+      - name: Version prüfen
+        run: test "$(node -p "require('./q/voce/package.json').version")" = "${{ steps.req.outputs.version }}"
+      - name: Bauen und signieren
+        env:
+          OUT: /tmp/out
+          WORK: /tmp/work
+          LOG: /tmp/mas.log
+          BUILD: ${{ steps.req.outputs.build }}
+          APPLE_DIST_P12: ${{ secrets.APPLE_DIST_P12 }}
+          APPLE_DIST_P12_PASSWORD: ${{ secrets.APPLE_DIST_P12_PASSWORD }}
+          APPLE_INSTALLER_P12: ${{ secrets.APPLE_INSTALLER_P12 }}
+          APPLE_INSTALLER_P12_PASSWORD: ${{ secrets.APPLE_INSTALLER_P12_PASSWORD }}
+          VOCE_MAS_PROFILE: ${{ secrets.VOCE_MAS_PROFILE }}
+        run: bash q/voce/tools/mas-build.sh || { grep -v -i "password\|BEGIN" /tmp/mas.log | tail -60; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: { name: voce-mas, path: /tmp/out, retention-days: 7 }
+      - name: Prüfen und hochladen (App Store Connect)
+        env:
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys && chmod 700 ~/.appstoreconnect/private_keys
+          K=~/.appstoreconnect/private_keys/AuthKey_${APPLE_API_KEY_ID}.p8
+          printf '%s\n' "$APPLE_API_KEY_P8" > "$K"; chmod 600 "$K"
+          A=(--apiKey "$APPLE_API_KEY_ID" --apiIssuer "$APPLE_API_ISSUER")
+          xcrun altool --validate-app -f /tmp/out/Voce.pkg -t macos "${A[@]}" 2>&1 | tee /tmp/val.txt
+          grep -qiE "No errors|validated|SUCCEEDED" /tmp/val.txt || { echo "::error::Apple hat das Paket bei der Prüfung abgelehnt"; rm -f "$K"; exit 1; }
+          if [ "${{ steps.req.outputs.upload }}" = "true" ]; then
+            xcrun altool --upload-app -f /tmp/out/Voce.pkg -t macos "${A[@]}" 2>&1 | tee /tmp/up.txt
+            grep -qiE "No errors|UPLOAD SUCCEEDED|uploaded" /tmp/up.txt || { echo "::error::Hochladen fehlgeschlagen"; rm -f "$K"; exit 1; }
+          else echo "Nur geprüft, nicht hochgeladen (upload: false)"; fi
+          rm -f "$K"
