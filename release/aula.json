@@ -2,6 +2,6 @@
   "version": "1.4.3",
   "tag": "1.4",
   "ref": "f0ec9870299c4b3a670560d0453b50450262563c",
-  "dry": true,
-  "notes": ""
+  "dry": false,
+  "notes": "Aula 1.4.3: am Mac von Apple geprüft (signiert und notarisiert) – keine Warnung mehr beim ersten Öffnen; neues Icon mit dunkler Variante. Aula 1.4.2: Raumpläne immer auf dem neuesten Stand; der Abgleich mit dem iPhone übernimmt immer den zuletzt eingelesenen Stundenplan. Aula 1.4.1: schlichte, gut lesbare Gruppen-PDFs (Farbwelt „Schlicht“), Stundenplan und Sitzplan immer vollständig auf einer Seite. Gruppo heißt jetzt Aula – alle Daten bleiben erhalten. Neu: Kalender mit Ferien, Feiertagen und Kalender-Abos (ICS), Statistik mit Unterricht, Schuljahr und Arbeitszeit, Gruppen zusammenführen, neue Seitenleiste und Einstellungen, Liquid-Glass-Design, Übersicht mit Tagesband, Schnellsuche, „Stunde starten“, Timer-Abläufe, Mini-Timer und der Timer „Moka“."
 }
