@@ -26,7 +26,7 @@
     "notes": "Voce 2.0.4: jetzt von Apple geprüft (notarisiert) – öffnet am Mac ohne Warnung. Seit 2.0.3: Bewertungsbögen wahlweise im Design ISB, „Klar“ oder „Ruhig“, Prüfungen per Rechtsklick bearbeiten oder löschen; seit 2.0.2: „Typische Fehler markieren“, Speichern mit Cmd/Strg+S, dunkles App-Icon. Voraussetzung am Mac ist macOS 13 Ventura oder neuer – auf älteren Macs bitte Voce 1.10.0 weiter verwenden (theisapps.de/voce). Ihre Klassen und Prüfungen bleiben beim Update erhalten."
   },
   "foliva": {
-    "version": "0.9.16",
+    "version": "0.9.18",
     "url": "https://theisapps.de/foliva/#laden"
   }
 }
