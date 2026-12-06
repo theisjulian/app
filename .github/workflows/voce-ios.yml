@@ -76,6 +76,9 @@ jobs:
           xcrun simctl io "$U" screenshot /tmp/out/shots/8-ende.png
           xcrun simctl spawn "$U" log show --last 3m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|exception|⚡️" | tail -80 > /tmp/out/app-log.txt || true
           ls -la /tmp/out/shots
+          C=$(xcrun simctl get_app_container "$U" de.julian-theis.muendliche-pruefungen data); echo "Container: $C"
+          cat "$C/Library/Caches/voce-selbsttest.json" 2>/dev/null || echo "kein Selbsttest"; echo
+          find "$C/Library" "$C/Documents" -maxdepth 3 -type f | sed "s#$C##" | grep -v "WebKit\|Cookies\|Caches/com" | head -30
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: voce-ios, path: /tmp/out, retention-days: 7 }
