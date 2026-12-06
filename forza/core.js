@@ -231,7 +231,9 @@
   /* Fenster als Blatt von unten: Griff oben, nach unten wischen schließt, Hintergrund scrollt nicht mit */
   F.modal = (html, o = {}) => {
     F.closeModal(); const m = document.createElement('div'); m.className = 'modal' + (o.full ? ' full' : ''); m.id = 'modal'; m.innerHTML = `<div><span class="grab" aria-hidden="true"></span>${html}</div>`;
-    m.addEventListener('click', (e) => { if (e.target === m) F.closeModal(); }); document.body.appendChild(m);
+    m.addEventListener('click', (e) => { if (e.target === m) F.closeModal(); }); document.body.appendChild(m); lockBg();
+    // Wischen auf dem abgedunkelten Rand bewegt nichts; im Blatt nur scrollen, solange es selbst scrollen kann (iOS reicht sonst an die Seite weiter)
+    m.addEventListener('touchmove', (e) => { for (let n = e.target; n && n !== m; n = n.parentElement) { if (n.hasAttribute('data-noswipe') || /INPUT|TEXTAREA|SELECT/.test(n.tagName)) return; if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return; } e.preventDefault(); }, { passive: false });
     const sh = m.firstElementChild; let y0 = null, dy = 0;
     // Nur ziehen, wenn nichts darüber gescrollt ist (auch keine innere Liste wie die Übungssuche)
     const scrolled = (el) => { for (let n = el; n && n !== m; n = n.parentElement) if (n.scrollTop > 0) return true; return false; };
@@ -239,7 +241,10 @@
     sh.addEventListener('touchmove', (e) => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 0) sh.style.transform = `translateY(${dy}px)`; }, { passive: true });
     sh.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; sh.style.transition = ''; if (dy > 110) { sh.style.transform = 'translateY(110%)'; setTimeout(F.closeModal, 180); } else sh.style.transform = ''; });
   };
-  F.closeModal = () => document.getElementById('modal')?.remove();
+  F.closeModal = () => { const m = document.getElementById('modal'); if (m) m.remove(); unlockBg(); };
+  /* Hintergrund festhalten, solange ein Blatt offen ist; danach genau an dieselbe Stelle zurück */
+  const lockBg = () => { const b = document.body; if (b.classList.contains('lock')) return; const y = window.scrollY; b.dataset.sy = y; b.style.top = -y + 'px'; b.classList.add('lock'); };
+  const unlockBg = () => { const b = document.body; if (!b.classList.contains('lock')) return; const y = +b.dataset.sy || 0; b.classList.remove('lock'); b.style.top = ''; window.scrollTo(0, y); };
 
   document.addEventListener('click', async (e) => {
     const t = e.target.closest('[data-act]'); if (!t) return;

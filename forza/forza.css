@@ -680,3 +680,6 @@ html.kb .toast.act{bottom:12px}
 .mob-tag{flex:none;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 7px;border-radius:99px;background:color-mix(in srgb,var(--a) 18%,var(--card2));color:var(--a)}
 .mob-tag.S{background:var(--card2);color:var(--mute)}
 .mob-tag{min-width:74px;text-align:center}
+/* Blatt offen: Seite dahinter steht still */
+body.lock{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+.modal{overscroll-behavior:contain}.modal>div,.modal .sx-list{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
