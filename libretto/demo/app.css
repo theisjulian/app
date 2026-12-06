@@ -497,3 +497,19 @@ body.sidePeek .sideCourses{min-height:120px;width:auto}
 .near.down{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 p.meta .near{background:none;padding:0;margin:0;color:var(--orange);cursor:default}
 #distLive small.hint{font-weight:400}
+/* Übertrag: Einzelnoten je Person in einer Zeile */
+.xpHint{margin:0 12px 6px;font-size:12.5px}
+.xp{display:grid;grid-template-columns:22px minmax(150px,240px) 1fr;align-items:center;gap:8px;padding:4px 6px;border-radius:7px;font-size:14px}
+.xpl .xp:nth-of-type(even){background:var(--fill)}
+.xp .nr{color:var(--label-3);text-align:right;font-variant-numeric:tabular-nums}
+.xp .xn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xch{display:flex;flex-wrap:wrap;gap:6px}
+.xc{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 5px;border-radius:8px;border:1.5px solid transparent;background:var(--glass-solid,#fff);box-shadow:0 0 0 1px var(--hairline) inset;cursor:pointer;white-space:nowrap}
+.xc .xd{color:var(--label-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.xc b{font-variant-numeric:tabular-nums}
+.xc.done{opacity:.55}
+.xc.changed b{color:var(--orange)}
+.xc.nx{border-color:var(--blue);background:var(--sel);box-shadow:none}
+.xc.demo{padding:0 6px;font-size:12px;cursor:default}
+.xc input{margin:0}
+.xpl{max-width:none}
