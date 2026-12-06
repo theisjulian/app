@@ -71,7 +71,8 @@ jobs:
           xcrun simctl terminate "$U" de.julian-theis.muendliche-pruefungen || true
           # 2) Bildschirmfoto-Modus: Beispieldaten, Bereiche nacheinander
           SIMCTL_CHILD_VOCE_SHOT=1 xcrun simctl launch "$U" de.julian-theis.muendliche-pruefungen; sleep 12
-          for n in 1-start 2-bewerten 3-ergebnisse 4-plan 5-aufgaben 6-fehler 7-einstellungen; do shot $n; sleep 7; done
+          C=$(xcrun simctl get_app_container "$U" de.julian-theis.muendliche-pruefungen data)
+          k=0; for n in 1-start 2-bewerten 3-ergebnisse 4-plan 5-aufgaben 6-fehler 7-einstellungen; do k=$((k+1)); echo $k > "$C/Library/Caches/voce-shot-step.txt"; sleep 4; shot $n; done
           # Hochformat
           xcrun simctl io "$U" screenshot /tmp/out/shots/8-ende.png
           xcrun simctl spawn "$U" log show --last 3m --predicate 'process == "App"' --style compact 2>/dev/null | grep -iE "error|exception|⚡️" | tail -80 > /tmp/out/app-log.txt || true
