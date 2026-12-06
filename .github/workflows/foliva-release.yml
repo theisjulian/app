@@ -1,0 +1,167 @@
+# Foliva veröffentlichen: baut die App aus dem privaten Quellcode aller theis-Apps (theisjulian/theis-quelle, Ordner foliva/) und ersetzt die Dateien im Release.
+# Ausgelöst durch eine Änderung an release/foliva.json (Version, Release-Tag, Stand des Quellcodes, Hinweistext für versions.json).
+# versions.json: Schlüssel „foliva“ (Foliva liest nur version und url; url bleibt).
+name: Foliva veröffentlichen
+on:
+  push:
+    branches: [main]
+    paths: ['release/foliva.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: foliva-release
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      version: ${{ steps.req.outputs.version }}
+      tag: ${{ steps.req.outputs.tag }}
+      dry: ${{ steps.req.outputs.dry }}
+      signed: ${{ steps.req.outputs.signed }}
+    steps:
+      - name: Website-Repository holen
+        uses: actions/checkout@v4
+        with: { path: site }
+      - name: Auftrag lesen
+        id: req
+        run: |
+          f=site/release/foliva.json
+          for k in version tag ref; do echo "$k=$(jq -r .$k $f)" >> "$GITHUB_OUTPUT"; done
+          echo "dry=$(jq -r '.dry // false' $f)" >> "$GITHUB_OUTPUT"
+          echo "signed=$HAS_DEVID" >> "$GITHUB_OUTPUT"
+        env:
+          HAS_DEVID: ${{ secrets.APPLE_DEVID_P12 != '' }}
+      - name: Quellcode holen (privat)
+        uses: actions/checkout@v4
+        with:
+          repository: theisjulian/theis-quelle
+          ref: ${{ steps.req.outputs.ref }}
+          token: ${{ secrets.QUELLE_TOKEN }}
+          path: q
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nsis zip >/dev/null
+          curl -sSL https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz | tar -xz -C /tmp
+          npm i -g -s @electron/packager@20.3.0
+      - name: Version prüfen
+        run: test "$(node -p "require('./q/foliva/package.json').version")" = "${{ steps.req.outputs.version }}"
+      - name: Bauen
+        env:
+          OUT: /tmp/out
+          WORK: /tmp/work
+          LOG: /tmp/build.log
+          PK: electron-packager
+          RC: /tmp/apple-codesign-0.29.0-x86_64-unknown-linux-musl/rcodesign
+          # Developer ID + Notarisierung (theis-quelle/tools/mac-sign.sh); fehlen die Secrets, wird wie bisher ad-hoc signiert
+          APPLE_DEVID_P12: ${{ secrets.APPLE_DEVID_P12 }}
+          APPLE_DEVID_P12_PASSWORD: ${{ secrets.APPLE_DEVID_P12_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: bash q/foliva/tools/ci-build.sh || { grep -v -i "password\|BEGIN" /tmp/build.log | tail -60; exit 1; }
+      - name: Signatur-Protokoll
+        if: always()
+        run: grep "\[mac-sign\]" /tmp/build.log || true
+      - uses: actions/upload-artifact@v4
+        with: { name: foliva-out, path: /tmp/out, retention-days: 3 }
+
+  # Prüfung auf einem echten Mac: Signatur, Gatekeeper, geheftetes Ticket, App startet. Erst danach wird veröffentlicht.
+  verify:
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: foliva-out, path: out }
+      - name: Prüfen
+        env: { SIGNED: '${{ needs.build.outputs.signed }}' }
+        run: |
+          set -euo pipefail
+          sw_vers; fail=0
+          for N in Foliva-Mac Foliva-Mac-Intel; do
+            echo "::group::$N"
+            T=$(mktemp -d); ditto -x -k "out/$N.zip" "$T"; A="$T/Foliva.app"
+            codesign --verify --deep --strict --verbose=2 "$A" || fail=1
+            if [ "$SIGNED" = true ]; then
+              codesign -dvv "$A" 2>&1 | grep -E "Authority|TeamIdentifier|flags|Timestamp|Identifier=" || true
+              codesign -dv "$A" 2>&1 | grep -q "Identifier=de.theis.foliva" || { echo "::error::Bundle-ID falsch"; fail=1; }
+              spctl -a -vv -t exec "$A" 2>&1 | tee /tmp/spctl.txt; grep -q "accepted" /tmp/spctl.txt && grep -q "Notarized Developer ID" /tmp/spctl.txt || fail=1
+              xcrun stapler validate "$A" || fail=1
+              codesign -d --entitlements - "$A" 2>/dev/null | grep -q "device.audio-input\|device.camera" && { echo "::error::Foliva braucht weder Mikrofon noch Kamera"; fail=1; }
+              codesign -d --entitlements - "$A/Contents/Frameworks/Foliva Helper (Renderer).app" 2>/dev/null | grep -q allow-jit || { echo "::error::Entitlements fehlen beim Renderer"; fail=1; }
+              # ZIP wie aus dem Internet geladen: mit Quarantäne-Kennzeichen entpacken und erneut prüfen
+              Q=$(mktemp -d); cp "out/$N.zip" "$Q/"; xattr -w com.apple.quarantine "0081;$(printf %x $(date +%s));Safari;" "$Q/$N.zip"
+              ditto -x -k "$Q/$N.zip" "$Q/x"; spctl -a -vv -t exec "$Q/x/Foliva.app" 2>&1 | grep -q "Notarized Developer ID" || { echo "::error::Quarantäne-Probe fehlgeschlagen"; fail=1; }
+            fi
+            plutil -p "$A/Contents/Info.plist" | grep -E "CFBundleIconName|CFBundleShortVersionString|CFBundleIdentifier" || true
+            # Startprobe: läuft Foliva 20 Sekunden ohne Absturz? (Intel-Fassung über Rosetta, falls vorhanden)
+            if [ "$N" = Foliva-Mac-Intel ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then echo "Rosetta fehlt – Startprobe Intel übersprungen"; else
+              FOLIVA_DATA=$(mktemp -d) "$A/Contents/MacOS/Foliva" >/tmp/run.log 2>&1 & P=$!; sleep 20
+              if kill -0 $P 2>/dev/null; then echo "Startprobe OK"; kill $P; sleep 2; kill -9 $P 2>/dev/null || true; else echo "::error::$N ist beim Start beendet"; tail -30 /tmp/run.log; fail=1; fi
+            fi
+            echo "::endgroup::"
+          done
+          [ $fail = 0 ] || { echo "::error::Prüfung auf dem Mac fehlgeschlagen – nichts wird veröffentlicht"; exit 1; }
+
+  publish:
+    needs: [build, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Website-Repository holen
+        uses: actions/checkout@v4
+        with: { path: site }
+      - uses: actions/download-artifact@v4
+        with: { name: foliva-out, path: /tmp/out }
+      - name: Auftrag übernehmen
+        id: req
+        run: |
+          echo "version=${{ needs.build.outputs.version }}" >> "$GITHUB_OUTPUT"
+          echo "tag=${{ needs.build.outputs.tag }}" >> "$GITHUB_OUTPUT"
+          echo "dry=${{ needs.build.outputs.dry }}" >> "$GITHUB_OUTPUT"
+      - name: Probelauf – nur in einen verborgenen Entwurf (nichts wird veröffentlicht)
+        if: steps.req.outputs.dry == 'true'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd /tmp/out && sha256sum Foliva-* | tee SHA256.txt
+          gh release delete foliva-probe -R "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
+          gh release create foliva-probe --draft --title "Foliva ${{ steps.req.outputs.version }} – Probelauf (nicht öffentlich)" --notes "$(cat SHA256.txt)" -R "$GITHUB_REPOSITORY" Foliva-* SHA256.txt
+      - name: Dateien im Release ersetzen
+        if: steps.req.outputs.dry != 'true'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd /tmp/out && sha256sum Foliva-* | tee SHA256.txt
+          gh release view "${{ steps.req.outputs.tag }}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "${{ steps.req.outputs.tag }}" -R "$GITHUB_REPOSITORY" --title "Foliva $(echo ${{ steps.req.outputs.version }} | cut -d. -f1,2)" --notes "Foliva ${{ steps.req.outputs.version }}" --latest=false
+          TAG="${{ steps.req.outputs.tag }}"; R="$GITHUB_REPOSITORY"
+          # Sicher ersetzen: neue Datei erst unter Zwischennamen hochladen, dann alte löschen und umbenennen –
+          # so ist nie eine Datei weg, auch wenn GitHub zwischendurch Fehler meldet (25.11.2026: HTTP 500 beim Löschen)
+          aid() { for i in 1 2 3; do x=$(gh api "repos/$R/releases/tags/$TAG" --jq ".assets[] | select(.name==\"$1\") | .id") && { echo "$x"; return 0; }; sleep 10; done; return 0; }
+          retry() { for i in 1 2 3 4 5 6; do "$@" && return 0; echo "Fehler – neuer Versuch in $((i*20)) s"; sleep $((i*20)); done; return 1; }
+          # Löschen: gilt als erledigt, wenn die Datei danach weg ist (auch wenn GitHub einen Fehler meldet)
+          del() { gh api -X DELETE "repos/$R/releases/assets/$1" && return 0; sleep 5; ! gh api "repos/$R/releases/assets/$1" >/dev/null 2>&1; }
+          for f in Foliva-*; do
+            t="neu-$f"; old=$(aid "$t"); [ -n "$old" ] && retry del "$old"
+            cp "$f" "$t"
+            # GitHub meldet beim Hochladen manchmal HTTP 500, obwohl die Datei ankommt → danach nachsehen, ob sie vollständig da ist
+            up() { gh release upload "$TAG" "$t" -R "$R" --clobber && return 0; sleep 5; sz=$(gh api "repos/$R/releases/tags/$TAG" --jq ".assets[] | select(.name==\"$t\" and .state==\"uploaded\") | .size" || true); [ "$sz" = "$(stat -c %s "$t")" ]; }
+            retry up || { echo "::error::$f konnte nicht hochgeladen werden – alte Datei bleibt online"; exit 1; }
+            old=$(aid "$f"); [ -n "$old" ] && retry del "$old"
+            retry gh api -X PATCH "repos/$R/releases/assets/$(aid "$t")" -f name="$f" >/dev/null || { echo "::error::Umbenennen von $t fehlgeschlagen"; exit 1; }
+            rm -f "$t"
+          done
+          # Kontrolle: Größe jeder Datei im Release = gebaute Datei
+          for f in Foliva-*; do s=$(gh release view "${{ steps.req.outputs.tag }}" -R "$GITHUB_REPOSITORY" --json assets --jq ".assets[] | select(.name==\"$f\") | .size"); [ "$s" = "$(stat -c %s "$f")" ] || { echo "Kontrolle fehlgeschlagen: $f"; exit 1; }; done
+          gh release edit "${{ steps.req.outputs.tag }}" -R "$GITHUB_REPOSITORY" --title "Foliva $(echo ${{ steps.req.outputs.version }} | cut -d. -f1,2)" --notes "Foliva ${{ steps.req.outputs.version }} (Beta) – macOS 13 oder neuer, mit Developer ID signiert und von Apple notarisiert (Apple-Chip: Foliva-Mac.zip, Intel: Foliva-Mac-Intel.zip), Windows 10/11 (Foliva-Windows-Setup.exe). Prüfsummen (SHA-256): $(tr '\n' ' ' < SHA256.txt)"
+          gh release delete foliva-probe -R "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
+      - name: versions.json aktualisieren (erst jetzt – die Dateien sind online)
+        if: steps.req.outputs.dry != 'true'
+        run: |
+          cd site && git pull -q --rebase origin main
+          jq --arg v "${{ steps.req.outputs.version }}" --arg n "$(jq -r .notes release/foliva.json)" '.foliva.version = $v | (if $n != "" and $n != "null" then .foliva.notes = $n else . end)' versions.json > v.tmp && mv v.tmp versions.json
+          git config user.name "Foliva-Release"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet versions.json || { git commit -qm "Foliva ${{ steps.req.outputs.version }}: versions.json" versions.json && git push -q origin main; }
