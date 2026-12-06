@@ -52,7 +52,7 @@
     var before = h.value, doc = cell.ownerDocument;
     fire(t, ['focus', 'mousedown', 'mouseup', 'click']);
     var cand = leafWith(cell, v);
-    if (!cand.length) cand = leafWith(doc.body, v).filter(function (e) { return shown(e) && !e.closest('table tr td:nth-child(2)') && (e.getAttribute('role') === 'option' || /^(LI|A|DIV|SPAN|TD)$/.test(e.tagName)) && e.parentElement && e.parentElement.children.length >= 3; });
+    if (!cand.length) cand = leafWith(doc.body, v).filter(function (e) { return shown(e) && !e.closest('table tr td:nth-child(2)') && (e.getAttribute('role') === 'option' || (/^(LI|A|DIV|SPAN)$/.test(e.tagName) && !e.closest('table'))) && e.parentElement && e.parentElement.children.length >= 3; });
     if (cand.length) { fire(cand[0], ['mouseover', 'mousedown', 'mouseup', 'click']); }
     else { setNative(t, v); fire(t, ['input', 'keyup', 'change']); }
     if (cand.length && t.value.trim() !== v) { var dv = cand[0].getAttribute('data-value') || cand[0].getAttribute('data-id') || cand[0].getAttribute('value'); if (dv != null) { h.value = dv; setNative(t, v); fire(h, ['change']); fire(t, ['input', 'change']); } }
@@ -74,8 +74,12 @@
     var items = data.items || [], done = 0, miss = [], multi = [], used = [], noDate = [], unsure = [], noW = [];
     /* Kopfzeile mit „Note“ und „Datum“ finden → Spaltennummern */
     var all = []; docs().forEach(function (doc) { all = all.concat([].slice.call(doc.querySelectorAll('tr'))); });
-    var head = null; all.some(function (tr) { var tx = [].map.call(tr.cells, function (c) { return (c.textContent || '').trim(); }); if (tx.indexOf('Note') >= 0 && (tx.indexOf('Name') >= 0 || tx.indexOf('Datum') >= 0)) { head = tr; return true; } return false; });
+    /* Oberstufe: Spalte heißt „Punkte“ (oder „NP“) statt „Note“. Sichtbare Tabellen zuerst – das Infoportal hat dieselbe Tabelle oft
+       noch einmal versteckt (andere Registerkarte, z. B. Nachschriften); die darf nie befüllt werden. */
+    var vis = all.filter(shown); if (vis.length) all = vis;
+    var head = null; all.some(function (tr) { var tx = [].map.call(tr.cells, function (c) { return (c.textContent || '').trim(); }); if ((tx.indexOf('Note') >= 0 || tx.indexOf('Punkte') >= 0 || tx.indexOf('NP') >= 0) && (tx.indexOf('Name') >= 0 || tx.indexOf('Datum') >= 0)) { head = tr; return true; } return false; });
     var col = {}; if (head) [].forEach.call(head.cells, function (c, i) { col[(c.textContent || '').trim()] = i; });
+    if (col.Note == null) col.Note = col.Punkte != null ? col.Punkte : col.NP;
     /* Notenfeld: Auswahlliste ODER Eingabefeld (im Infoportal oft ein Textfeld mit Vorschlagsliste „--, 1, 2 …“) */
     function noteField(tr) { var c = head && col.Note != null ? tr.cells[col.Note] : null; return (c && c.querySelector('select,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea')) || (!head || col.Note == null ? tr.querySelector('select') : null); }
     function setVal(el, v) { var proto = el.tagName === 'SELECT' ? HTMLSelectElement.prototype : el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -91,7 +95,9 @@
       var sel = noteField(tr);
       var g = String(it.g).trim(), tend = ''; var m = /^(\d{1,2})\s*([+-])$/.exec(g); if (m) { g = m[1]; tend = m[2]; }
       var noteCell = head && col.Note != null ? tr.cells[col.Note] : sel.closest('td,th');
-      var r1 = setCell(noteCell, g);
+      /* Punkte stehen in der Liste evtl. zweistellig („07“) – beide Schreibweisen probieren */
+      var gv = [g]; if (/^\d{1,2}$/.test(g)) { var g2 = ('0' + (+g)).slice(-2); [String(+g), g2].forEach(function (x) { if (gv.indexOf(x) < 0) gv.push(x); }); }
+      var r1 = 'none'; gv.some(function (x) { r1 = setCell(noteCell, x); return r1 !== 'none'; });
       if (r1 === 'none') { miss.push(it.last + ' (Note ' + it.g + ' gibt es hier nicht)'); return; }
       if (r1 === 'fail') { miss.push(it.last + ' (Feld nimmt die Note nicht an)'); return; }
       if (r1 === 'unsure') unsure.push(it.last);

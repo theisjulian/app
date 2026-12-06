@@ -497,3 +497,47 @@ body.sidePeek .sideCourses{min-height:120px;width:auto}
 .near.down{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 p.meta .near{background:none;padding:0;margin:0;color:var(--orange);cursor:default}
 #distLive small.hint{font-weight:400}
+/* Übertrag: Einzelnoten je Person in einer Zeile */
+.xpHint{margin:0 12px 6px;font-size:12.5px}
+.xp{display:grid;grid-template-columns:22px minmax(150px,240px) 1fr;align-items:center;gap:8px;padding:4px 6px;border-radius:7px;font-size:14px}
+.xpl .xp:nth-of-type(even){background:var(--fill)}
+.xp .nr{color:var(--label-3);text-align:right;font-variant-numeric:tabular-nums}
+.xp .xn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xch{display:flex;flex-wrap:wrap;gap:6px}
+.xchip{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 5px;border-radius:8px;border:1.5px solid transparent;background:var(--glass-solid,#fff);box-shadow:0 0 0 1px var(--hairline) inset;cursor:pointer;white-space:nowrap}
+.xchip .xd{color:var(--label-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+.xchip b{font-variant-numeric:tabular-nums}
+.xchip.done{opacity:.55}
+.xchip.changed b{color:var(--orange)}
+.xchip.nx{border-color:var(--blue);background:var(--sel);box-shadow:none}
+.xchip.demo{padding:0 6px;font-size:12px;cursor:default}
+.xchip input{margin:0}
+.xpl{max-width:none}
+/* Übertrag als Abschreibvorlage: gleiche Reihenfolge und Spalten wie im Infoportal, alle Personen */
+.xtab{max-width:560px}
+.xtab .xi{min-height:30px}
+.xtab .xi:nth-child(even){background:var(--fill)}
+div.xi.none{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:7px;font-size:14px;color:var(--label-3)}
+div.xi.none .xn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+div.xi.none .nr{width:22px;text-align:right}
+.xtab .xi b{min-width:28px;text-align:right;font-size:15.5px;font-variant-numeric:tabular-nums}
+.xtab .xi .hint{width:78px;text-align:right}
+.xrTabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 12px 8px}
+.xrTabs button{border:0;border-radius:999px;padding:5px 12px;background:var(--fill);color:var(--label);font:inherit;font-size:13px;cursor:pointer}
+.xrTabs button.on{background:var(--blue);color:#fff}
+.xrHead,.xr{display:grid;grid-template-columns:24px minmax(150px,1fr) 64px 72px 52px 104px 64px;align-items:center;gap:10px;padding:0 8px}
+.xrHead{margin:0 12px;font-size:11.5px;font-weight:600;color:var(--label-3);text-transform:uppercase;letter-spacing:.04em;padding-bottom:3px}
+.xrl{max-width:none;gap:0}
+.xr{min-height:32px;border-radius:7px;font-size:14.5px;font-variant-numeric:tabular-nums}
+.xrl .xr:nth-child(even){background:var(--fill)}
+.xr .nr{color:var(--label-3);text-align:right}
+.xr .xn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xr b{font-size:16.5px}
+.xr .hi{font-weight:700;color:var(--orange)}
+.xr.none{color:var(--label-3)}
+.xr.changed b{color:var(--orange)}
+.xpAll{margin:4px 12px 10px}
+.xpAll summary{cursor:pointer;color:var(--blue);font-size:13px;padding:4px 0}
+.xpAll .xlist{padding:4px 0 0}
+.xrHead.lo,.xrl.lo .xr{grid-template-columns:24px minmax(150px,1fr) 48px 64px 68px 48px 100px 60px}
+.xr .td{font-weight:700;font-size:16px}
