@@ -58,8 +58,8 @@ jobs:
         run: |
           set -e; mkdir -p /tmp/out/shots
           xcrun simctl list devicetypes | grep -i ipad | tee /tmp/out/ipads.txt
-          DT=$(xcrun simctl list devicetypes | grep -iE "iPad Pro 13|iPad Pro \(12.9" | tail -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/')
-          [ -n "$DT" ] || DT=$(xcrun simctl list devicetypes | grep -i "ipad" | tail -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/')
+          DT=$(xcrun simctl list devicetypes | grep -E "iPad Pro 13-inch" | head -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/')
+          [ -n "$DT" ] || DT=$(xcrun simctl list devicetypes | grep -i "ipad air 13" | head -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/')
           RT=$(xcrun simctl list runtimes | grep -i "iOS" | tail -1 | sed -E 's/.* - (com\.apple[^ ]*).*/\1/')
           echo "Gerät $DT, System $RT"
           U=$(xcrun simctl create VoceShot "$DT" "$RT"); xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b
