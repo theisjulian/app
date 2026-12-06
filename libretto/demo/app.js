@@ -3028,6 +3028,13 @@ function transferSheet(c) {
     const out = numbered().filter(x => by.has(x.s.id)).map(x => ({ n: x.n, g: x.g, name: x.s.name, es: by.get(x.s.id) }));
     by.forEach((es, sid) => { if (!out.some(o => o.es === es)) out.push({ n: '', g: '', name: (c.students.find(x => x.id === sid) || {}).name || '?', es }); });
     return out; };
+  const IP_ART = ['RA', 'UB', 'RF', 'GR', 'WZ', 'PN', 'WS', 'EP', 'PF', 'LN', 'KSL'];
+  const dmy = d => d ? d.split('-').reverse().join('.') : '';
+  const allOf = a => numbered().map(({ n, s, g }) => ({ n, s, g, r: a.results && a.results[s.id], key: xKeyA(a, s.id) }));
+  /* Einzelnoten in Durchgängen: im Infoportal geht je Person eine Note pro Speichern – Durchgang k = je Person die k-te offene Note (nach Datum) */
+  let rnd = 0;
+  const rounds = ents => { const by = new Map(); ents.filter(e => xState(c, xKeyE(e), e) !== 'done').forEach(e => { if (!by.has(e.sid)) by.set(e.sid, []); by.get(e.sid).push(e); });
+    const n = Math.max(0, ...[...by.values()].map(l => l.length)); return Array.from({ length: n }, (_, k) => { const m = new Map(); by.forEach((l, sid) => { if (l[k]) m.set(sid, l[k]); }); return m; }); };
   const items = a => numbered().map(({ n, s, g }) => ({ n, s, g, r: a.results && a.results[s.id], key: xKeyA(a, s.id) })).filter(x => xSig(c, x.r));
   const body = () => {
     const as = visibleAssessments(c).filter(a => xAssess(c, a));
@@ -3038,14 +3045,26 @@ function transferSheet(c) {
       const any = its.some(x => xState(c, x.key, x.r) !== 'open');
       return `<details class="xrow" data-d="${a.id}" ${open.has(a.id) ? 'open' : ''}><summary>${mk(st)}<b>${esc(a.short || R.TYPES[a.type].short)}${a.date ? ' ' + sdate(a.date) : ''}</b><span class="xt">${esc(a.title || R.TYPES[a.type].label)}</span><span class="hint">${stateText(st, todo)}</span></summary>
         <div class="xbtns"><button type="button" class="mini ipBtn" data-ip="${a.id}" title="Noten in die Zwischenablage – im Infoportal dann das Lesezeichen „Libretto → Infoportal“ anklicken">Fürs Infoportal kopieren</button>${ipKeys && ipKeys.id === a.id ? `<button type="button" class="mini accent" data-ipmark>Diese ${ipKeys.keys.length} als übertragen markieren</button>` : ''}${st !== 'done' ? `<button type="button" class="mini${ipKeys && ipKeys.id === a.id ? '' : ' accent'}" data-all="${a.id}">Alle als übertragen markieren</button>` : ''}${any ? `<button type="button" class="mini" data-none="${a.id}">Übertrag zurücknehmen</button>` : ''}</div>
-        <div class="xlist">${its.map((x, i) => { const xs = xState(c, x.key, x.r); return `${x.g && (!i || its[i - 1].g !== x.g) ? `<div class="xgrp">${esc(x.g)}</div>` : ''}<label class="xi ${xs}"><input type="checkbox" data-k="${x.key}" ${xs === 'done' ? 'checked' : ''}><span class="nr">${x.n}</span><span class="xn">${esc(x.s.name)}</span><b>${esc(xSig(c, x.r))}</b><span class="hint">${stLabel(xs)}</span></label>`; }).join('')}</div></details>`;
+        <div class="xlist xtab">${allOf(a).map((x, i, arr) => { const grp = x.g && (!i || arr[i - 1].g !== x.g) ? `<div class="xgrp">${esc(x.g)}</div>` : '';
+          if (!xSig(c, x.r)) return `${grp}<div class="xi none"><span class="nr">${x.n}</span><span class="xn">${esc(x.s.name)}</span><b>–</b><span class="hint"></span></div>`;
+          const xs = xState(c, x.key, x.r); return `${grp}<label class="xi ${xs}"><span class="nr">${x.n}</span><span class="xn">${esc(x.s.name)}</span><b>${esc(xSig(c, x.r))}</b><span class="hint">${stLabel(xs)}</span><input type="checkbox" data-k="${x.key}" ${xs === 'done' ? 'checked' : ''} title="übertragen"></label>`; }).join('')}</div></details>`;
     }).join('');
     const stE = ents.length ? (ents.every(e => xState(c, xKeyE(e), e) === 'done') ? 'done' : ents.every(e => xState(c, xKeyE(e), e) === 'open') ? 'open' : 'part') : null;
     const rowsE = ents.length ? `<details class="xrow" data-d="ent" ${open.has('ent') ? 'open' : ''}><summary>${mk(stE)}<b>Einzelnoten</b><span class="xt">z. B. Unterrichtsbeiträge</span><span class="hint">${stateText(stE, ents.filter(e => xState(c, xKeyE(e), e) !== 'done').length)}</span></summary>
         <div class="xbtns"><button type="button" class="mini ipBtn" data-ip="ent" title="Je Person die älteste noch offene Einzelnote in die Zwischenablage – im Infoportal dann das Lesezeichen „Libretto → Infoportal“ anklicken">Fürs Infoportal kopieren</button>${ipKeys && ipKeys.id === 'ent' ? `<button type="button" class="mini accent" data-ipmark>Diese ${ipKeys.keys.length} als übertragen markieren</button>` : ''}${stE !== 'done' ? `<button type="button" class="mini${ipKeys && ipKeys.id === 'ent' ? '' : ' accent'}" data-all="ent">Alle als übertragen markieren</button>` : ''}${ents.some(e => xState(c, xKeyE(e), e) !== 'open') ? '<button type="button" class="mini" data-none="ent">Übertrag zurücknehmen</button>' : ''}</div>
-        <p class="hint xpHint">Sortiert wie im Infoportal (Nr.), je Person eine Zeile, die Noten nach Datum. <span class="xc nx demo">blau</span> = kommt beim nächsten „Fürs Infoportal kopieren“ dran (je Person die älteste offene). Abhaken = übertragen.</p>
-        <div class="xlist xpl">${entPeople(ents).map((x, i, arr) => { let nx = false; return `${x.g && (!i || arr[i - 1].g !== x.g) ? `<div class="xgrp">${esc(x.g)}</div>` : ''}<div class="xp"><span class="nr">${x.n || ''}</span><span class="xn">${esc(x.name)}</span><span class="xch">${x.es.map(e => { const xs = xState(c, xKeyE(e), e), isNx = !nx && xs !== 'done'; if (isNx) nx = true;
-          return `<label class="xc ${xs}${isNx ? ' nx' : ''}" title="${esc(R.TYPES[e.type].label + (e.date ? ' vom ' + fdate(e.date) : '') + ' · ' + stLabel(xs))}"><input type="checkbox" data-k="${xKeyE(e)}" ${xs === 'done' ? 'checked' : ''}><span class="xd">${esc(R.TYPES[e.type].short)}${e.date ? ' ' + sdate(e.date) : ''}</span><b>${esc(xSig(c, e))}</b></label>`; }).join('')}</span></div>`; }).join('')}</div></details>` : '';
+        ${(() => { const R2 = rounds(ents); if (rnd >= R2.length) rnd = 0; const cur = R2[rnd];
+          if (!cur) return '<p class="hint xpHint">Alle Einzelnoten sind übertragen.</p>';
+          const tabs = R2.length > 1 ? `<div class="xrTabs">${R2.map((m, k) => `<button type="button" class="${k === rnd ? 'on' : ''}" data-rnd="${k}">Durchgang ${k + 1} · ${m.size} ${m.size === 1 ? 'Note' : 'Noten'}</button>`).join('')}</div>` : '';
+          const rowsR = numbered().map((x, i, arr) => { const e = cur.get(x.s.id), grp = x.g && (!i || arr[i - 1].g !== x.g) ? `<div class="xgrp">${esc(x.g)}</div>` : '';
+            if (!e) return `${grp}<div class="xr none"><span class="nr">${x.n}</span><span class="xn">${esc(x.s.name)}</span><b>–</b>${up ? '' : '<span></span>'}<span></span><span></span><span></span><span></span></div>`;
+            const art = IP_ART.includes((R.TYPES[e.type].short || '').toUpperCase()) ? R.TYPES[e.type].short.toUpperCase() : '';
+            const w = String(R.weightOf({ type: e.type, weight: e.weight }, c)).replace('.', ','), xs = xState(c, xKeyE(e), e);
+            return `${grp}<div class="xr ${xs}"><span class="nr">${x.n}</span><span class="xn">${esc(x.s.name)}</span>${(() => { const m = /^(\d)([+-])$/.exec(xSig(c, e)); return up ? `<b>${esc(xSig(c, e))}</b>` : `<b>${esc(m ? m[1] : xSig(c, e))}</b><span class="td">${m ? m[2] : ''}</span>`; })()}<span class="${w !== '1' ? 'hi' : ''}">${esc(w)}</span><span>${esc(art)}</span><span>${e.date ? dmy(e.date) : ''}</span><span class="hint">${xs === 'changed' ? 'geändert' : ''}</span></div>`; }).join('');
+          return `<p class="hint xpHint">Wie im Infoportal: gleiche Reihenfolge, alle Personen, gleiche Spalten – Zeile für Zeile abtippen. ${R2.length > 1 ? `Im Infoportal geht je Person <b>eine</b> Note pro Speichern, darum ${R2.length} Durchgänge: Durchgang ${rnd + 1} eintragen, speichern, dann hier abhaken.` : ''}</p>${tabs}
+            <div class="xrHead${up ? '' : ' lo'}"><span>Nr.</span><span>Name</span><span>${up ? 'Punkte' : 'Note'}</span>${up ? '' : '<span>Tendenz</span>'}<span>Gewicht</span><span>Art</span><span>Datum</span><span></span></div><div class="xlist xrl${up ? '' : ' lo'}">${rowsR}</div>
+            <div class="xbtns"><button type="button" class="mini accent" data-rmark="${rnd}">Durchgang ${rnd + 1} als übertragen markieren (${cur.size})</button></div>`; })()}
+        <details class="xpAll"><summary>Alle Einzelnoten je Person</summary><div class="xlist xpl">${entPeople(ents).map((x, i, arr) => { let nx = false; return `${x.g && (!i || arr[i - 1].g !== x.g) ? `<div class="xgrp">${esc(x.g)}</div>` : ''}<div class="xp"><span class="nr">${x.n || ''}</span><span class="xn">${esc(x.name)}</span><span class="xch">${x.es.map(e => { const xs = xState(c, xKeyE(e), e);
+          return `<label class="xchip ${xs}" title="${esc(R.TYPES[e.type].label + (e.date ? ' vom ' + fdate(e.date) : '') + ' · ' + stLabel(xs))}"><input type="checkbox" data-k="${xKeyE(e)}" ${xs === 'done' ? 'checked' : ''}><span class="xd">${esc(R.TYPES[e.type].short)}${e.date ? ' ' + sdate(e.date) : ''}</span><b>${esc(xSig(c, e))}</b></label>`; }).join('')}</span></div>`; }).join('')}</div></details></details>` : '';
     return `<div class="ipTip"><div><b>Schneller ins Infoportal:</b> „Fürs Infoportal kopieren“ – dann im Infoportal auf die Seite gehen (z. B. Noten → Mündlich) und das Lesezeichen <b>„Libretto → Infoportal“</b> anklicken. Die Noten stehen dann bei den richtigen Personen, grün markiert. Speichern machst du selbst im Infoportal.</div><button type="button" class="mini" data-ipsetup>Lesezeichen einrichten …</button></div>
       <p class="hint">Hier merkst du dir, was du schon ins Notenprogramm der Schule (z. B. Infoportal) übertragen hast. <b>✓</b> alles übertragen · <b style="color:var(--orange)">●</b> nach dem Übertrag geändert oder ergänzt (Nachtrag nötig) · ohne Zeichen: noch nicht übertragen. Libretto schickt nichts weg – es ist nur deine Merkhilfe.</p>
       ${rowsA || rowsE ? `<div class="xtop"><button type="button" class="mini accent" data-allall>Alles Angezeigte als übertragen markieren</button><span class="hint">${esc(scopeLabel(c))}</span></div>${rowsA}${rowsE}` : '<div class="empty" style="min-height:120px"><div><strong>Noch keine Noten</strong><p>Sobald Noten eingetragen sind, siehst du hier, was noch zu übertragen ist.</p></div></div>'}`;
@@ -3053,14 +3072,12 @@ function transferSheet(c) {
   const { dlg } = sheet({ title: 'Übertrag', ok: '', cancel: 'Fertig', wide: true, body: body() });
   const root = dlg.querySelector('.sheetbody');
   /* Fürs Infoportal: noch offene (oder geänderte) Noten als Zeile für das Lesezeichen „Libretto → Infoportal“ */
-  const IP_ART = ['RA', 'UB', 'RF', 'GR', 'WZ', 'PN', 'WS', 'EP', 'PF', 'LN', 'KSL'];
-  const dmy = d => d ? d.split('-').reverse().join('.') : '';
   const ipCopy = async id => {
     let list = [], what = '';
     if (id === 'ent') {
       const ents = (c.entries || []).filter(e => R.inScope(e, entScope(c)) && xSig(c, e) && xState(c, xKeyE(e), e) !== 'done').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-      const seen = new Set(); ents.forEach(e => { if (seen.has(e.sid)) return; seen.add(e.sid); list.push({ key: xKeyE(e), s: c.students.find(x => x.id === e.sid), g: xSig(c, e), d: dmy(e.date), art: IP_ART.includes((R.TYPES[e.type].short || '').toUpperCase()) ? R.TYPES[e.type].short.toUpperCase() : '', w: entW(c, e) }); });
-      const rest = ents.length - list.length; what = `Einzelnoten · je Person die älteste offene${rest ? ` (danach noch ${rest} weitere)` : ''}`;
+      const cur = rounds(ents)[rnd] || new Map(); ents.filter(e => cur.get(e.sid) === e).forEach(e => { list.push({ key: xKeyE(e), s: c.students.find(x => x.id === e.sid), g: xSig(c, e), d: dmy(e.date), art: IP_ART.includes((R.TYPES[e.type].short || '').toUpperCase()) ? R.TYPES[e.type].short.toUpperCase() : '', w: entW(c, e) }); });
+      const rest = ents.length - list.length; what = `Einzelnoten · Durchgang ${rnd + 1}${rest ? ` (danach noch ${rest} weitere)` : ''}`;
     } else {
       const a = asById(id); let its = items(a).filter(x => xState(c, x.key, x.r) !== 'done'); if (!its.length) its = items(a);
       list = its.map(x => ({ key: x.key, s: x.s, g: xSig(c, x.r), d: dmy(a.date) })); what = `${a.title || R.TYPES[a.type].label}${a.date ? ' · ' + sdate(a.date) : ''}`;
@@ -3083,6 +3100,8 @@ function transferSheet(c) {
     if (b.dataset.ip) { ipCopy(b.dataset.ip); return; }
     if ('ipmark' in b.dataset) { const kk = ipKeys ? ipKeys.keys : []; kk.forEach(k => { let r = null; if (k.startsWith('e|')) r = (c.entries || []).find(x => xKeyE(x) === k); else { const [aid, sid] = k.split('|'); const a = asById(aid); r = a && a.results && a.results[sid]; } xMark(c, k, r); }); ipKeys = null; refresh(); toast(`${kk.length} als übertragen markiert`); return; }
     if ('ipsetup' in b.dataset) { ipSetup(); return; }
+    if (b.dataset.rnd) { rnd = +b.dataset.rnd; ipKeys = null; refresh(); return; }
+    if (b.dataset.rmark) { const ents = (c.entries || []).filter(e => R.inScope(e, entScope(c)) && xSig(c, e)).sort((a, b) => (a.date || '').localeCompare(b.date || '')); const cur = rounds(ents)[+b.dataset.rmark]; if (cur) cur.forEach(e => xMark(c, xKeyE(e), e)); ipKeys = null; rnd = 0; refresh(); return; }
     if (b.dataset.all) { ipKeys = null; markAll(b.dataset.all); refresh(); }
     else if (b.dataset.none) { clearAll(b.dataset.none); refresh(); }
     else if ('allall' in b.dataset) { visibleAssessments(c).forEach(a => markAll(a.id)); markAll('ent'); refresh(); }
@@ -4632,6 +4651,7 @@ applyLook('standard', 'auto');   /* sofort, bevor die gemerkte Einstellung gelad
 const SITE_URL = 'https://theisapps.de/', SUPPORT_URL = 'https://buy.stripe.com/3cI3cv0i8eLk31g4mNgw000';
 /* Was ist neu – je Version (neueste zuerst); im Fenster „Über Libretto“ */
 const CHANGES = [
+  ['1.1.14', ['Übertrag als Abschreibvorlage: gleiche Reihenfolge wie im Infoportal, alle Personen (ohne Note grau), bei Einzelnoten dieselben Spalten wie im Infoportal (Note/Punkte, Tendenz, Gewicht, Art, Datum).', 'Mehrere Einzelnoten pro Person werden in Durchgänge aufgeteilt – im Infoportal geht je Person eine Note pro Speichern. Nach dem Speichern „Durchgang … als übertragen markieren“.']],
   ['1.1.13', ['Übertrag: Einzelnoten stehen jetzt wie im Infoportal sortiert (Nr.) – je Person eine Zeile mit allen Noten nach Datum. Blau umrandet ist, was beim nächsten „Fürs Infoportal kopieren“ drankommt.', 'Lesezeichen „Libretto → Infoportal“: findet jetzt auch Seiten der Oberstufe mit der Spalte „Punkte“ (z. B. Schulaufgaben in Q12/Q13) und füllt nur die sichtbare Tabelle.']],
   ['1.1.12', ['Libretto ist jetzt mit einer Apple-Entwickler-Signatur versehen und von Apple geprüft: Am Mac öffnet es sich ohne Warnung, „Dennoch öffnen“ ist nicht mehr nötig. Deine Daten bleiben, wie sie sind.', 'Touch ID nach dem Update ggf. einmal neu einschalten (Einstellungen → Sicherheit).', 'Neues App-Symbol für macOS 26 mit heller und dunkler Variante.']],
   ['1.1.11', ['Einzelnoten (z. B. Unterrichtsbeiträge) können jetzt auch doppelt (×2) oder halb (×½) zählen – im Fenster der Einzelnoten unter „Gewicht“. Das Lesezeichen „Libretto → Infoportal“ trägt das Gewicht mit ein.', 'Den Hinweis auf eine neue Version kannst du mit ✕ ausblenden; er erscheint erst bei der nächsten Version wieder.']],
